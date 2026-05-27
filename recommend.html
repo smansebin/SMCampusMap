@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>숙명 캠퍼스 맵 - 맞춤 추천</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="flex h-screen overflow-hidden bg-gray-50">
+
+  <!-- 좌측 사이드바 (공통) -->
+  <aside class="w-64 bg-blue-700 flex flex-col text-white flex-shrink-0">
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-blue-600">
+      <div class="w-9 h-9 bg-white rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-location-dot text-blue-700 text-lg"></i>
+      </div>
+      <span class="font-bold text-lg">숙명 캠퍼스 맵</span>
+    </div>
+    <nav class="flex-1 px-4 py-4 space-y-1">
+      <a href="main.html"      class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+        <i class="fa-solid fa-map w-5 text-center"></i> 지도 홈
+      </a>
+      <a href="recommend.html" class="flex items-center gap-3 px-3 py-2.5 bg-white/20 rounded-xl text-sm font-medium">
+        <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i> 맞춤 추천 장소
+      </a>
+      <a href="community.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+        <i class="fa-solid fa-users w-5 text-center"></i> 커뮤니티
+      </a>
+    </nav>
+    <div class="px-4 py-4 border-t border-blue-600">
+      <a href="mypage.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+        <img src="https://api.dicebear.com/7.x/notionists/svg?seed=sookmyung" class="w-8 h-8 rounded-full bg-white"/>
+        <div>
+          <p class="font-medium text-sm">안세빈</p>
+          <p class="text-xs text-blue-300">마이페이지</p>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 overflow-y-auto">
+    <div class="max-w-4xl mx-auto px-6 py-8">
+
+      <!-- 페이지 헤더 -->
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">맞춤 추천 장소</h1>
+        <p class="text-sm text-gray-500 mt-1">입력하신 개인정보를 기반으로 추천드려요</p>
+      </div>
+
+      <!-- 추천 기반 태그 -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <span class="bg-blue-100 text-blue-700 text-sm px-3 py-1 rounded-full font-medium">
+          <i class="fa-solid fa-graduation-cap mr-1"></i>컴퓨터과학과
+        </span>
+        <span class="bg-purple-100 text-purple-700 text-sm px-3 py-1 rounded-full font-medium">
+          <i class="fa-solid fa-people-group mr-1"></i>동아리: solux
+        </span>
+        <span class="bg-green-100 text-green-700 text-sm px-3 py-1 rounded-full font-medium">
+          <i class="fa-solid fa-heart mr-1"></i>관심사: 스터디, 카페
+        </span>
+      </div>
+
+      <!-- 추천 섹션 1: 전용 공간 -->
+      <section class="mb-8">
+        <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-door-open text-blue-600"></i> 내 학과/동아리 전용 공간
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 카드 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+              <i class="fa-solid fa-computer text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">삼성 소프트웨어 실습실</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-blue-500"></i>명신관 401호</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">전용 실습실</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+              <i class="fa-solid fa-people-group text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">sloux 동아리방</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-purple-500"></i>학생회관 303호</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">동아리방</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
+              <i class="fa-solid fa-chalkboard-user text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">컴퓨터과학전공 과방</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-green-500"></i>명신관 411호</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">과방</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 추천 섹션 2: 관심사 기반 -->
+      <section>
+        <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-star text-yellow-400"></i> 관심사 기반 추천
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center">
+              <i class="fa-solid fa-mug-hot text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">명신관 학생식당</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-orange-500"></i>명신관 B1층</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">카페</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-sky-400 to-blue-500 flex items-center justify-center">
+              <i class="fa-solid fa-book-open text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">C.C Plaza</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-blue-500"></i>중앙도서관 2층</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">스터디</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
+            <div class="h-36 bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center">
+              <i class="fa-solid fa-couch text-white text-4xl"></i>
+            </div>
+            <div class="p-4">
+              <p class="font-semibold text-gray-800">코딩 라운지</p>
+              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-rose-500"></i>(구)명신관 1층</p>
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">스터디</span>
+                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</body>
+</html>
