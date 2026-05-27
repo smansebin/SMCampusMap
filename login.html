@@ -65,13 +65,7 @@
       <button id="btn-show-signup" class="text-blue-600 font-medium hover:underline">회원가입</button>
     </p>
 
-    <!-- 익명 로그인 버튼 -->
-    <button id="btn-anonymous"
-            class="w-full border border-gray-200 rounded-xl py-3 text-gray-500 font-medium hover:bg-gray-50 transition mt-3 flex items-center justify-center gap-2 text-sm">
-      <i class="fa-solid fa-user-secret"></i> 게스트로 이용하기
-    </button>
-
-    <!-- 회원가입 영역  -->
+    <!-- 회원가입 영역 (기본 숨김) -->
     <div id="signup-section" class="hidden mt-6 pt-6 border-t border-gray-200 space-y-4">
       <p class="text-sm font-semibold text-gray-700 text-center">이메일로 회원가입</p>
       <div>
@@ -92,6 +86,7 @@
 
   </div>
 
+  <!-- Firebase SDK (compat 버전) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
@@ -107,10 +102,17 @@
     };
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
+    //  [로그인 문제 수정]
+    //  isLoggingIn 플래그가 true 일 때(= 사용자가 직접 로그인 버튼을 눌렀을 때만 리다이렉트하고, 페이지 최초 로드 시에는 무시
+    let isLoggingIn = false;
 
-    //  로그인 상태 감지: 이미 로그인되어 있으면 메인으로 이동
+    // 페이지 진입 시 기존 세션 초기화
+    auth.signOut();
+
     auth.onAuthStateChanged(function(user) {
-      if (user) window.location.href = 'main.html';
+      if (user && isLoggingIn) {
+        window.location.href = 'main.html';
+      }
     });
 
 
@@ -127,16 +129,14 @@
     // Firebase 오류 코드 (한국어로)
     function getErrorMessage(code) {
       const map = {
-        'auth/user-not-found':             '등록되지 않은 이메일입니다.',
-        'auth/wrong-password':             '비밀번호가 올바르지 않습니다.',
-        'auth/invalid-email':              '이메일 형식이 올바르지 않습니다.',
-        'auth/email-already-in-use':       '이미 사용 중인 이메일입니다.',
-        'auth/weak-password':              '비밀번호는 6자 이상이어야 합니다.',
-        'auth/popup-closed-by-user':       'Google 로그인 창이 닫혔습니다. 다시 시도해주세요.',
-        'auth/network-request-failed':     '네트워크 오류가 발생했습니다. 연결을 확인해주세요.',
-        'auth/invalid-credential':         '이메일 또는 비밀번호를 확인해주세요.',
-        'auth/operation-not-allowed':      '익명 로그인이 비활성화되어 있습니다.',
-        'auth/admin-restricted-operation': '관리자에 의해 제한된 작업입니다.',
+        'auth/user-not-found':         '등록되지 않은 이메일입니다.',
+        'auth/wrong-password':         '비밀번호가 올바르지 않습니다.',
+        'auth/invalid-email':          '이메일 형식이 올바르지 않습니다.',
+        'auth/email-already-in-use':   '이미 사용 중인 이메일입니다.',
+        'auth/weak-password':          '비밀번호는 6자 이상이어야 합니다.',
+        'auth/popup-closed-by-user':   'Google 로그인 창이 닫혔습니다. 다시 시도해주세요.',
+        'auth/network-request-failed': '네트워크 오류가 발생했습니다. 연결을 확인해주세요.',
+        'auth/invalid-credential':     '이메일 또는 비밀번호를 확인해주세요.',
       };
       return map[code] || '오류가 발생했습니다. 다시 시도해주세요. (' + code + ')';
     }
@@ -170,10 +170,15 @@
       hideError();
       const email    = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) { showError('이메일과 비밀번호를 모두 입력해주세요.'); return; }
+      if (!email || !password) {
+        showError('이메일과 비밀번호를 모두 입력해주세요.');
+        return;
+      }
+      isLoggingIn = true;
       setLoading('btn-email-login', true);
       auth.signInWithEmailAndPassword(email, password)
         .catch(function(err) {
+          isLoggingIn = false;
           showError(getErrorMessage(err.code));
           setLoading('btn-email-login', false);
         });
@@ -183,32 +188,13 @@
     //  Google 소셜 로그인
     document.getElementById('btn-google').addEventListener('click', function() {
       hideError();
+      isLoggingIn = true;
       setLoading('btn-google', true);
-
-      const provider = new firebase.auth.GoogleAuthProvider();
-      // 팝업 방식으로 Google 로그인 진행
-      auth.signInWithPopup(provider)
-        .then(function(result) {
-          console.log('Google 로그인 성공:', result.user.displayName);
-        })
-        .catch(function(error) {
-          showError(getErrorMessage(error.code));
-          setLoading('btn-google', false);
-        });
-    });
-
-    //  익명 로그인
-    document.getElementById('btn-anonymous').addEventListener('click', function() {
-      hideError();
-      setLoading('btn-anonymous', true);
-      auth.signInAnonymously()
-        .then(function(result) {
-          // 로그인 성공 시 onAuthStateChanged 에서 main.html 로 이동
-          console.log('익명 로그인 성공. UID:', result.user.uid);
-        })
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .catch(function(err) {
+          isLoggingIn = false;
           showError(getErrorMessage(err.code));
-          setLoading('btn-anonymous', false);
+          setLoading('btn-google', false);
         });
     });
 
@@ -225,23 +211,20 @@
     //  이메일 회원가입
     document.getElementById('btn-signup').addEventListener('click', function() {
       hideError();
-
-      const email    = document.getElementById('signup-email').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
       const password = document.getElementById('signup-password').value;
 
       if (!email || !password) {
         showError('이메일과 비밀번호를 모두 입력해주세요.');
         return;
       }
-
+      isLoggingIn = true;
       setLoading('btn-signup', true);
-
+      
       auth.createUserWithEmailAndPassword(email, password)
-        .then(function(userCredential) {
-          console.log('회원가입 성공:', userCredential.user.email);
-        })
-        .catch(function(error) {
-          showError(getErrorMessage(error.code));
+        .catch(function(err) {
+          isLoggingIn = false;
+          showError(getErrorMessage(err.code));
           setLoading('btn-signup', false);
         });
     });
