@@ -6,6 +6,9 @@
   <title>숙명 캠퍼스 맵 - 메인</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script type="text/javascript"
+    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5c8a994938c79f96005fe5b5e7aa7595">
+  </script>
   <style>
     .map-placeholder {
       background: #e8f0fe url("https://api.maptiler.com/maps/streets/256/10/866/393.png") center/cover no-repeat;
@@ -18,8 +21,7 @@
 <body class="flex h-screen overflow-hidden bg-gray-100">
 
   <!-- 좌측 사이드바 -->
-  <aside class="w-64 bg-blue-700 flex flex-col text-white flex-shrink-0">
-    <!-- 로고 -->
+  <aside class="w-64 bg-blue-700 flex flex-col text-white flex-shrink-0 relative z-20 shadow-lg">
     <div class="flex items-center gap-3 px-5 py-5 border-b border-blue-600">
       <div class="w-9 h-9 bg-white rounded-xl flex items-center justify-center">
         <i class="fa-solid fa-location-dot text-blue-700 text-lg"></i>
@@ -78,30 +80,9 @@
   <!-- 메인 콘텐츠 (지도 영역) -->
   <main class="flex-1 relative overflow-hidden">
 
-    <!-- 지도 위 마커 (임시) -->
-    <div class="absolute top-1/3 left-1/4 transform -translate-x-1/2 -translate-y-1/2">
-      <div class="relative group cursor-pointer" onclick="showMarkerInfo('순헌관')">
-        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-          <i class="fa-solid fa-school text-white text-xs"></i>
-        </div>
-        <div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">
-          순헌관
-        </div>
-      </div>
-    </div>
-    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" style="top:45%; left:55%">
-      <div class="relative group cursor-pointer" onclick="showMarkerInfo('르네상스플라자')">
-        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-          <i class="fa-solid fa-building text-white text-xs"></i>
-        </div>
-        <div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">
-          르네상스플라자
-        </div>
-      </div>
-    </div>
+    <div id="map" class="w-full h-full"></div>
 
-    <!-- 마커 정보 팝업 (임시)-->
-    <div id="marker-popup" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl p-4 w-72">
+    <div id="marker-popup" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl p-4 w-72 z-10">
       <div class="flex items-center justify-between mb-2">
         <h3 id="popup-title" class="font-bold text-gray-800"></h3>
         <button onclick="document.getElementById('marker-popup').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
@@ -115,13 +96,14 @@
     </div>
 
     <!-- 현재 위치 버튼 -->
-    <button class="absolute bottom-8 right-6 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition"
+    <button class="absolute bottom-8 right-6 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition z-10"
             onclick="alert('현재 위치 갱신 (구현 예정)')">
       <i class="fa-solid fa-location-crosshairs text-blue-600 text-lg"></i>
     </button>
   </main>
 
   <script>
+    // 기존 검색 및 팝업 제어 함수
     function goSearch() {
       const q = document.getElementById('search-input').value;
       if (q) window.location.href = 'search.html?q=' + encodeURIComponent(q);
@@ -137,6 +119,52 @@
     }
     document.getElementById('search-input').addEventListener('keydown', function(e) {
       if (e.key === 'Enter') goSearch();
+    });
+
+    // 카카오맵 API 초기화 및 기능 연동
+    var mapContainer = document.getElementById('map'); 
+    var mapOption = { 
+        center: new kakao.maps.LatLng(37.545800, 126.964600), 
+        level: 3 // 지도의 기본 확대 레벨 (숫자가 작을수록 확대)
+    };
+
+    // 지도 생성
+    var map = new kakao.maps.Map(mapContainer, mapOption); 
+
+    // 기존의 하드코딩된 HTML 마커를 카카오맵 커스텀 오버레이(Custom Overlay) 배열로 변환
+    var positions = [
+      {
+        title: '순헌관',
+        latlng: new kakao.maps.LatLng(37.546475, 126.964692),
+        icon: 'fa-school'
+      },
+      {
+        title: '르네상스플라자',
+        latlng: new kakao.maps.LatLng(37.545000, 126.965000), // 임의 좌표 설정
+        icon: 'fa-building'
+      }
+    ];
+
+    positions.forEach(function(pos) {
+      // 마커는 문자열로 수정
+      var content = '<div class="relative group cursor-pointer" onclick="showMarkerInfo(\'' + pos.title + '\')">' +
+                    '<div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">' +
+                    '<i class="fa-solid ' + pos.icon + ' text-white text-xs"></i>' +
+                    '</div>' +
+                    '<div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">' +
+                    pos.title +
+                    '</div>' +
+                    '</div>';
+
+      // 커스텀 오버레이 생성
+      var customOverlay = new kakao.maps.CustomOverlay({
+          position: pos.latlng,
+          content: content,
+          yAnchor: 1 // 마커의 아래쪽 꼬리가 해당 좌표를 가리키도록 설정
+      });
+
+      // 지도에 오버레이 추가
+      customOverlay.setMap(map);
     });
   </script>
 </body>
