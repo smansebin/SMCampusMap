@@ -29,7 +29,6 @@
       <span class="font-bold text-lg">숙명 캠퍼스 맵</span>
     </div>
 
-    <!-- 검색창 -->
     <div class="px-4 py-4">
       <div class="relative">
         <input id="search-input" type="text" placeholder="강의실, 건물, 시설 검색..."
@@ -52,7 +51,6 @@
       </div>
     </div>
 
-    <!-- 네비게이션 메뉴 -->
     <nav class="flex-1 px-4 space-y-1">
       <a href="main.html"      class="flex items-center gap-3 px-3 py-2.5 active-nav text-white text-sm font-medium">
         <i class="fa-solid fa-map w-5 text-center"></i> 지도 홈
@@ -70,7 +68,7 @@
       <a href="mypage.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
         <img src="https://api.dicebear.com/7.x/notionists/svg?seed=sookmyung" class="w-8 h-8 rounded-full bg-white"/>
         <div>
-          <p class="font-medium text-sm">안세빈</p>
+          <p id="sidebar-nickname" class="font-medium text-sm">로딩 중...</p>
           <p class="text-xs text-blue-300">마이페이지</p>
         </div>
       </a>
@@ -79,7 +77,6 @@
 
   <!-- 메인 콘텐츠 (지도 영역) -->
   <main class="flex-1 relative overflow-hidden">
-
     <div id="map" class="w-full h-full"></div>
 
     <div id="marker-popup" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl p-4 w-72 z-10">
@@ -121,51 +118,65 @@
       if (e.key === 'Enter') goSearch();
     });
 
-    // 카카오맵 API 초기화 및 기능 연동
-    var mapContainer = document.getElementById('map'); 
-    var mapOption = { 
-        center: new kakao.maps.LatLng(37.545800, 126.964600), 
-        level: 3 // 지도의 기본 확대 레벨 (숫자가 작을수록 확대)
+    var mapContainer = document.getElementById('map');
+    var mapOption = {
+      center: new kakao.maps.LatLng(37.544900, 126.966800),
+      level: 2
     };
+    var map = new kakao.maps.Map(mapContainer, mapOption);
 
-    // 지도 생성
-    var map = new kakao.maps.Map(mapContainer, mapOption); 
-
-    // 기존의 하드코딩된 HTML 마커를 카카오맵 커스텀 오버레이(Custom Overlay) 배열로 변환
     var positions = [
-      {
-        title: '순헌관',
-        latlng: new kakao.maps.LatLng(37.546475, 126.964692),
-        icon: 'fa-school'
-      },
-      {
-        title: '르네상스플라자',
-        latlng: new kakao.maps.LatLng(37.545000, 126.965000), // 임의 좌표 설정
-        icon: 'fa-building'
-      }
+      { title: '순헌관',       latlng: new kakao.maps.LatLng(37.546475, 126.964692), icon: 'fa-school'   },
+      { title: '르네상스플라자', latlng: new kakao.maps.LatLng(37.545000, 126.965000), icon: 'fa-building' }
     ];
 
     positions.forEach(function(pos) {
-      // 마커는 문자열로 수정
       var content = '<div class="relative group cursor-pointer" onclick="showMarkerInfo(\'' + pos.title + '\')">' +
-                    '<div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">' +
-                    '<i class="fa-solid ' + pos.icon + ' text-white text-xs"></i>' +
-                    '</div>' +
-                    '<div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">' +
-                    pos.title +
-                    '</div>' +
-                    '</div>';
-
-      // 커스텀 오버레이 생성
-      var customOverlay = new kakao.maps.CustomOverlay({
-          position: pos.latlng,
-          content: content,
-          yAnchor: 1 // 마커의 아래쪽 꼬리가 해당 좌표를 가리키도록 설정
-      });
-
-      // 지도에 오버레이 추가
-      customOverlay.setMap(map);
+        '<div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">' +
+          '<i class="fa-solid ' + pos.icon + ' text-white text-xs"></i>' +
+          '</div>' +
+          '<div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">' +
+            pos.title + '</div></div>';
+      new kakao.maps.CustomOverlay({ position: pos.latlng, content: content, yAnchor: 1 }).setMap(map);
     });
+  </script>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script>
+    (function() {
+      // 이미 초기화된 앱이 있으면 재사용, 없으면 새로 초기화
+      const firebaseConfig = {
+        apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+        authDomain: "sookmyung-campus-map.firebaseapp.com",
+        projectId: "sookmyung-campus-map",
+        storageBucket: "sookmyung-campus-map.firebasestorage.app",
+        messagingSenderId: "5921349671",
+        appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db   = firebase.firestore();
+
+      auth.onAuthStateChanged(async function(user) {
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        try {
+          const snap = await db.collection('users').doc(user.uid).get();
+          if (snap.exists) {
+            const nickname = snap.data().nickname || user.email || '사용자';
+            const el = document.getElementById('sidebar-nickname');
+            if (el) el.textContent = nickname;
+          }
+        } catch (err) {
+          console.error('닉네임 로드 실패:', err);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

@@ -32,7 +32,7 @@
       <a href="mypage.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
         <img src="https://api.dicebear.com/7.x/notionists/svg?seed=sookmyung" class="w-8 h-8 rounded-full bg-white"/>
         <div>
-          <p class="font-medium text-sm">안세빈</p>
+          <p id="sidebar-nickname" class="font-medium text-sm">로딩 중...</p>
           <p class="text-xs text-blue-300">마이페이지</p>
         </div>
       </a>
@@ -41,220 +41,112 @@
 
   <!-- 메인 콘텐츠 -->
   <main class="flex-1 overflow-y-auto">
-    <div class="max-w-3xl mx-auto px-6 py-8">
+    <div class="max-w-2xl mx-auto px-6 py-8">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">커뮤니티</h1>
+        <p class="text-sm text-gray-500 mt-1">숙명인들이 직접 공유한 장소를 확인해보세요</p>
+      </div>
 
-      <!-- 헤더 -->
-      <div class="flex items-center justify-between mb-6">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-800">커뮤니티</h1>
-          <p class="text-sm text-gray-500 mt-1">숙명인들이 직접 공유한 장소를 확인해보세요</p>
-        </div>
-        <button onclick="document.getElementById('upload-modal').classList.remove('hidden')"
-                class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-700 transition font-medium flex items-center gap-2">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="openShareModal()" class="bg-blue-600 text-white text-sm px-4 py-2 rounded-xl hover:bg-blue-700 transition flex items-center gap-2">
           <i class="fa-solid fa-plus"></i> 장소 공유
         </button>
+        <div class="flex gap-2">
+          <button class="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-full font-medium">최신순</button>
+          <button class="text-xs px-3 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full hover:bg-gray-50">인기순</button>
+        </div>
       </div>
 
-      <!-- 정렬 버튼 -->
-      <div class="flex gap-2 mb-5">
-        <button id="btn-recent" onclick="setSort('recent')"
-                class="sort-btn text-sm px-4 py-1.5 rounded-full bg-blue-600 text-white font-medium transition">
-          최신순
-        </button>
-        <button id="btn-popular" onclick="setSort('popular')"
-                class="sort-btn text-sm px-4 py-1.5 rounded-full bg-gray-200 text-gray-600 hover:bg-gray-300 transition">
-          인기순
-        </button>
-      </div>
-
-      <!-- 게시물 카드 목록 -->
-      <div class="space-y-4" id="post-list">
-
-        <!-- 게시물 1 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition">
-          <div class="flex items-start justify-between mb-3">
-            <div class="flex items-center gap-3">
-              <img src="https://api.dicebear.com/7.x/notionists/svg?seed=user1" class="w-10 h-10 rounded-full bg-gray-200"/>
-              <div>
-                <p class="font-medium text-gray-800 text-sm">눈송이</p>
-                <p class="text-xs text-gray-400">3시간 전</p>
-              </div>
-            </div>
-            <div class="flex gap-1 flex-wrap justify-end">
-              <span class="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">#맛집</span>
-              <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">#캠퍼스</span>
-            </div>
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-semibold text-gray-800">눈송이</span>
+            <span class="text-xs text-gray-400">3시간 전</span>
           </div>
-          <h3 class="font-semibold text-gray-800 mb-1">학교 앞 맛집 목록</h3>
-          <p class="text-sm text-gray-500 mb-3 leading-relaxed">
-            주관적 학교 근처 맛집 모음
-          </p>
-          <div class="flex items-center gap-2 text-xs text-gray-400 mb-3">
+          <div class="flex gap-2 mb-2">
+            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">#맛집</span>
+            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">#캠퍼스</span>
           </div>
-          <!-- 지도 미리보기 -->
-          <div class="h-28 bg-gradient-to-br from-green-100 to-blue-100 rounded-xl flex items-center justify-center mb-3 cursor-pointer hover:opacity-90 transition"
-               onclick="window.location.href='search.html'">
-            <div class="text-center text-gray-500">
-              <i class="fa-solid fa-map text-3xl text-blue-400 mb-1"></i>
-              <p class="text-xs">지도에서 보기</p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between">
-            <button onclick="toggleLike(this)" class="flex items-center gap-1.5 text-sm text-gray-400 hover:text-red-400 transition">
-              <i class="fa-regular fa-heart"></i>
-              <span class="like-count">24</span>
-            </button>
-            <button class="text-xs text-gray-400 hover:text-gray-600 transition">
-              <i class="fa-solid fa-share-nodes mr-1"></i>공유
-            </button>
+          <p class="font-semibold text-gray-800 text-sm">학교 앞 맛집 목록</p>
+          <p class="text-xs text-gray-500 mt-1">주관적 학교 근처 맛집 모음</p>
+          <div class="flex items-center justify-between mt-3">
+            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
+            <span class="text-xs text-gray-400">❤️ 24</span>
           </div>
         </div>
-
-        <!-- 게시물 2 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition">
-          <div class="flex items-start justify-between mb-3">
-            <div class="flex items-center gap-3">
-              <img src="https://api.dicebear.com/7.x/notionists/svg?seed=user2" class="w-10 h-10 rounded-full bg-gray-200"/>
-              <div>
-                <p class="font-medium text-gray-800 text-sm">이공송이</p>
-                <p class="text-xs text-gray-400">1일 전</p>
-              </div>
-            </div>
-            <div class="flex gap-1 flex-wrap justify-end">
-              <span class="text-xs bg-sky-100 text-sky-600 px-2 py-0.5 rounded-full">#공부스팟</span>
-              <span class="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full">#조용한곳</span>
-            </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-semibold text-gray-800">이공송이</span>
+            <span class="text-xs text-gray-400">1일 전</span>
           </div>
-          <h3 class="font-semibold text-gray-800 mb-1">노트북 사용 장소</h3>
-          <p class="text-sm text-gray-500 mb-3 leading-relaxed">
-            노트북 사용 가능한 도서관 자리 목록
-          </p>
-          <div class="flex items-center gap-2 text-xs text-gray-400 mb-3">
+          <div class="flex gap-2 mb-2">
+            <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">#공부스팟</span>
+            <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">#조용한곳</span>
           </div>
-          <div class="h-28 bg-gradient-to-br from-sky-100 to-purple-100 rounded-xl flex items-center justify-center mb-3 cursor-pointer hover:opacity-90 transition"
-               onclick="window.location.href='search.html'">
-            <div class="text-center text-gray-500">
-              <i class="fa-solid fa-map text-3xl text-blue-400 mb-1"></i>
-              <p class="text-xs">지도에서 보기</p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between">
-            <button onclick="toggleLike(this)" class="flex items-center gap-1.5 text-sm text-gray-400 hover:text-red-400 transition">
-              <i class="fa-regular fa-heart"></i>
-              <span class="like-count">57</span>
-            </button>
-            <button class="text-xs text-gray-400 hover:text-gray-600 transition">
-              <i class="fa-solid fa-share-nodes mr-1"></i>공유
-            </button>
+          <p class="font-semibold text-gray-800 text-sm">노트북 사용 장소</p>
+          <p class="text-xs text-gray-500 mt-1">노트북 사용 가능한 도서관 자리 목록</p>
+          <div class="flex items-center justify-between mt-3">
+            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
+            <span class="text-xs text-gray-400">❤️ 57</span>
           </div>
         </div>
-
-        <!-- 게시물 3 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition">
-          <div class="flex items-start justify-between mb-3">
-            <div class="flex items-center gap-3">
-              <img src="https://api.dicebear.com/7.x/notionists/svg?seed=user3" class="w-10 h-10 rounded-full bg-gray-200"/>
-              <div>
-                <p class="font-medium text-gray-800 text-sm">미대송이</p>
-                <p class="text-xs text-gray-400">2일 전</p>
-              </div>
-            </div>
-            <div class="flex gap-1 flex-wrap justify-end">
-              <span class="text-xs bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full">#꿀팁</span>
-              <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">#프린터</span>
-            </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-semibold text-gray-800">미대송이</span>
+            <span class="text-xs text-gray-400">2일 전</span>
           </div>
-          <h3 class="font-semibold text-gray-800 mb-1">저렴한 프린터 위치 알려드려요 🖨️</h3>
-          <p class="text-sm text-gray-500 mb-3 leading-relaxed">
-            흑백 기준 70원 이하인 곳들 모아놨습니당 저장하고 보세요
-          </p>
-          <div class="flex items-center gap-2 text-xs text-gray-400 mb-3">
+          <div class="flex gap-2 mb-2">
+            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">#꿀팁</span>
+            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">#프린터</span>
           </div>
-          <div class="h-28 bg-gradient-to-br from-amber-50 to-orange-100 rounded-xl flex items-center justify-center mb-3 cursor-pointer hover:opacity-90 transition"
-               onclick="window.location.href='search.html'">
-            <div class="text-center text-gray-500">
-              <i class="fa-solid fa-map text-3xl text-blue-400 mb-1"></i>
-              <p class="text-xs">지도에서 보기</p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between">
-            <button onclick="toggleLike(this)" class="flex items-center gap-1.5 text-sm text-gray-400 hover:text-red-400 transition">
-              <i class="fa-regular fa-heart"></i>
-              <span class="like-count">89</span>
-            </button>
-            <button class="text-xs text-gray-400 hover:text-gray-600 transition">
-              <i class="fa-solid fa-share-nodes mr-1"></i>공유
-            </button>
+          <p class="font-semibold text-gray-800 text-sm">저렴한 프린터 위치 알려드려요 🖨️</p>
+          <p class="text-xs text-gray-500 mt-1">흑백 기준 70원 이하인 곳들 모아놨습니당 저장하고 보세요</p>
+          <div class="flex items-center justify-between mt-3">
+            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
+            <span class="text-xs text-gray-400">❤️ 89</span>
           </div>
         </div>
-
       </div>
     </div>
   </main>
 
-  <!-- 장소 공유 모달 -->
-  <div id="upload-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-gray-800 text-lg">장소 공유하기</h2>
-        <button onclick="document.getElementById('upload-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-      <form onsubmit="submitPost(event)" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">제목</label>
-          <input type="text" placeholder="장소 이름 또는 제목" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">설명</label>
-          <textarea rows="3" placeholder="장소에 대해 설명해주세요" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">태그</label>
-          <input type="text" placeholder="#맛집 #카페 (공백으로 구분)" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-        </div>
-        <div class="flex gap-3 pt-2">
-          <button type="button" onclick="document.getElementById('upload-modal').classList.add('hidden')"
-                  class="flex-1 border border-gray-300 text-gray-700 py-2.5 rounded-xl text-sm hover:bg-gray-50 transition">취소</button>
-          <button type="submit" class="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-sm hover:bg-blue-700 transition font-medium">공유하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script>
-    function toggleLike(btn) {
-      const icon = btn.querySelector('i');
-      const count = btn.querySelector('.like-count');
-      const liked = icon.classList.contains('fa-solid');
-      if (liked) {
-        icon.classList.replace('fa-solid', 'fa-regular');
-        btn.classList.remove('text-red-400');
-        btn.classList.add('text-gray-400');
-        count.textContent = parseInt(count.textContent) - 1;
-      } else {
-        icon.classList.replace('fa-regular', 'fa-solid');
-        btn.classList.remove('text-gray-400');
-        btn.classList.add('text-red-400');
-        count.textContent = parseInt(count.textContent) + 1;
-      }
-    }
+    (function() {
+      // 이미 초기화된 앱이 있으면 재사용, 없으면 새로 초기화
+      const firebaseConfig = {
+        apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+        authDomain: "sookmyung-campus-map.firebaseapp.com",
+        projectId: "sookmyung-campus-map",
+        storageBucket: "sookmyung-campus-map.firebasestorage.app",
+        messagingSenderId: "5921349671",
+        appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db   = firebase.firestore();
 
-    function setSort(type) {
-      document.getElementById('btn-recent').className =
-        'sort-btn text-sm px-4 py-1.5 rounded-full transition ' +
-        (type === 'recent' ? 'bg-blue-600 text-white font-medium' : 'bg-gray-200 text-gray-600 hover:bg-gray-300');
-      document.getElementById('btn-popular').className =
-        'sort-btn text-sm px-4 py-1.5 rounded-full transition ' +
-        (type === 'popular' ? 'bg-blue-600 text-white font-medium' : 'bg-gray-200 text-gray-600 hover:bg-gray-300');
-    }
-
-    function submitPost(e) {
-      e.preventDefault();
-      document.getElementById('upload-modal').classList.add('hidden');
-      alert('게시물이 업로드되었습니다! (Firebase 저장 기능 구현 예정)');
-    }
+      auth.onAuthStateChanged(async function(user) {
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        try {
+          const snap = await db.collection('users').doc(user.uid).get();
+          if (snap.exists) {
+            const nickname = snap.data().nickname || user.email || '사용자';
+            const el = document.getElementById('sidebar-nickname');
+            if (el) el.textContent = nickname;
+          }
+        } catch (err) {
+          console.error('닉네임 로드 실패:', err);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
