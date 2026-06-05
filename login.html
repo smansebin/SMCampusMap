@@ -22,7 +22,6 @@
     <!-- 오류 메시지 -->
     <div id="error-msg" class="hidden mb-4 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-xl text-center"></div>
 
-    <!-- Google 로그인 버튼 -->
     <button id="btn-google"
             class="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-xl py-3 text-gray-700 font-medium hover:bg-gray-50 transition mb-4">
       <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google"/>
@@ -59,13 +58,12 @@
       </button>
     </form>
 
-    <!-- 회원가입 안내 -->
     <p class="text-center text-sm text-gray-500 mt-5">
       계정이 없으신가요?
       <button id="btn-show-signup" class="text-blue-600 font-medium hover:underline">회원가입</button>
     </p>
 
-    <!-- 회원가입 영역 (기본 숨김) -->
+    <!-- 회원가입 영역 -->
     <div id="signup-section" class="hidden mt-6 pt-6 border-t border-gray-200 space-y-4">
       <p class="text-sm font-semibold text-gray-700 text-center">이메일로 회원가입</p>
       <div>
@@ -86,9 +84,10 @@
 
   </div>
 
-  <!-- Firebase SDK (compat 버전) -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -100,23 +99,60 @@
       appId: "1:5921349671:web:5ff639d22560e28b01ae02",
       measurementId: "G-74PTV28XJ8"
     };
+
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
-    //  [로그인 문제 수정]
-    //  isLoggingIn 플래그가 true 일 때(= 사용자가 직접 로그인 버튼을 눌렀을 때만 리다이렉트하고, 페이지 최초 로드 시에는 무시
+    const db   = firebase.firestore();
+
     let isLoggingIn = false;
 
-    // 페이지 진입 시 기존 세션 초기화
-    auth.signOut();
+    auth.signOut().then(function() {
+      auth.onAuthStateChanged(async function(user) {
+        if (user && isLoggingIn) {
+          try {
+            await ensureUserDoc(user);
+          } catch (err) {
+            console.error('Firestore 문서 생성 실패:', err);
+          }
+          window.location.href = 'main.html';
+        }
+      });
+    });
 
-    auth.onAuthStateChanged(function(user) {
+
+    // 신규 유저 Firestore 문서 생성 함수
+    async function ensureUserDoc(user) {
+      const ref = db.collection('users').doc(user.uid);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        // 처음 로그인 시에는 닉네임은 이메일, 나머지는 모두 공백
+        await ref.set({
+          nickname:   user.email || user.displayName || '사용자',
+          name:       '',
+          studentId:  '',
+          grade:      '',
+          department: '',
+          club:       '',
+          interests:  [],
+          bookmarks:  [],
+          createdAt:  firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    }
+
+    auth.onAuthStateChanged(async function(user) {
       if (user && isLoggingIn) {
+        try {
+          await ensureUserDoc(user);
+        } catch (err) {
+          console.error('Firestore 문서 생성 실패:', err);
+        }
         window.location.href = 'main.html';
       }
     });
 
 
-    //  유틸 함수
+    // 유틸 함수
     function showError(msg) {
       const el = document.getElementById('error-msg');
       el.textContent = msg;
@@ -125,8 +161,6 @@
     function hideError() {
       document.getElementById('error-msg').classList.add('hidden');
     }
-
-    // Firebase 오류 코드 (한국어로)
     function getErrorMessage(code) {
       const map = {
         'auth/user-not-found':         '등록되지 않은 이메일입니다.',
@@ -140,8 +174,6 @@
       };
       return map[code] || '오류가 발생했습니다. 다시 시도해주세요. (' + code + ')';
     }
-
-    // 버튼 로딩 상태 토글
     function setLoading(buttonId, isLoading) {
       const btn = document.getElementById(buttonId);
       btn.disabled = isLoading;
@@ -149,8 +181,7 @@
       btn.classList.toggle('cursor-not-allowed', isLoading);
     }
 
-
-    //  비밀번호 표시/숨기기 토글
+    // 비밀번호 표시/숨기기 토글
     document.getElementById('btn-toggle-pw').addEventListener('click', function() {
       const pw   = document.getElementById('password');
       const icon = document.getElementById('pw-icon');
@@ -163,17 +194,13 @@
       }
     });
 
-
-    //  이메일 로그인
+    // 이메일 로그인
     document.getElementById('email-form').addEventListener('submit', function(e) {
       e.preventDefault();
       hideError();
       const email    = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) {
-        showError('이메일과 비밀번호를 모두 입력해주세요.');
-        return;
-      }
+      if (!email || !password) { showError('이메일과 비밀번호를 모두 입력해주세요.'); return; }
       isLoggingIn = true;
       setLoading('btn-email-login', true);
       auth.signInWithEmailAndPassword(email, password)
@@ -184,8 +211,7 @@
         });
     });
 
-
-    //  Google 소셜 로그인
+    // Google 소셜 로그인
     document.getElementById('btn-google').addEventListener('click', function() {
       hideError();
       isLoggingIn = true;
@@ -198,29 +224,22 @@
         });
     });
 
-
-    //  회원가입 섹션 토글
+    // 회원가입 섹션 토글
     document.getElementById('btn-show-signup').addEventListener('click', function() {
-      const section = document.getElementById('signup-section');
+      const section  = document.getElementById('signup-section');
       const isHidden = section.classList.contains('hidden');
       section.classList.toggle('hidden', !isHidden);
       this.textContent = isHidden ? '로그인으로 돌아가기' : '회원가입';
     });
 
-
-    //  이메일 회원가입
+    // 이메일 회원가입
     document.getElementById('btn-signup').addEventListener('click', function() {
       hideError();
-      const email = document.getElementById('signup-email').value.trim();
+      const email    = document.getElementById('signup-email').value.trim();
       const password = document.getElementById('signup-password').value;
-
-      if (!email || !password) {
-        showError('이메일과 비밀번호를 모두 입력해주세요.');
-        return;
-      }
+      if (!email || !password) { showError('이메일과 비밀번호를 모두 입력해주세요.'); return; }
       isLoggingIn = true;
       setLoading('btn-signup', true);
-      
       auth.createUserWithEmailAndPassword(email, password)
         .catch(function(err) {
           isLoggingIn = false;
