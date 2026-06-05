@@ -9,7 +9,7 @@
 </head>
 <body class="flex h-screen overflow-hidden bg-gray-50">
 
-  <!-- 좌측 사이드바-->
+  <!-- 좌측 사이드바 -->
   <aside class="w-64 bg-blue-700 flex flex-col text-white flex-shrink-0">
     <div class="flex items-center gap-3 px-5 py-5 border-b border-blue-600">
       <div class="w-9 h-9 bg-white rounded-xl flex items-center justify-center">
@@ -18,7 +18,7 @@
       <span class="font-bold text-lg">숙명 캠퍼스 맵</span>
     </div>
     <nav class="flex-1 px-4 py-4 space-y-1">
-      <a href="main.html"      class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+      <a href="main.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
         <i class="fa-solid fa-map w-5 text-center"></i> 지도 홈
       </a>
       <a href="recommend.html" class="flex items-center gap-3 px-3 py-2.5 bg-white/20 rounded-xl text-sm font-medium">
@@ -42,156 +42,187 @@
   <!-- 메인 콘텐츠 -->
   <main class="flex-1 overflow-y-auto">
     <div class="max-w-4xl mx-auto px-6 py-8">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">맞춤 추천 장소</h1>
-        <p class="text-sm text-gray-500 mt-1">입력하신 개인정보를 기반으로 추천드려요</p>
+
+      <!-- 로딩 -->
+      <div id="loading-overlay" class="flex items-center justify-center py-20">
+        <div class="flex flex-col items-center gap-3 text-gray-400">
+          <i class="fa-solid fa-spinner fa-spin text-3xl text-blue-500"></i>
+          <p class="text-sm">맞춤 장소를 불러오는 중...</p>
+        </div>
       </div>
 
-      <!-- 추천 기반 태그 -->
-      <div class="flex flex-wrap gap-2 mb-6">
-        <span class="bg-blue-100 text-blue-700 text-sm px-3 py-1 rounded-full font-medium">
-          <i class="fa-solid fa-graduation-cap mr-1"></i>컴퓨터과학과
-        </span>
-        <span class="bg-purple-100 text-purple-700 text-sm px-3 py-1 rounded-full font-medium">
-          <i class="fa-solid fa-people-group mr-1"></i>동아리: solux
-        </span>
-        <span class="bg-green-100 text-green-700 text-sm px-3 py-1 rounded-full font-medium">
-          <i class="fa-solid fa-heart mr-1"></i>관심사: 스터디, 카페
-        </span>
+      <!-- 콘텐츠 -->
+      <div id="main-content" class="hidden">
+
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold text-gray-800">맞춤 추천 장소</h1>
+          <p class="text-sm text-gray-500 mt-1">입력하신 개인정보를 기반으로 추천드려요</p>
+        </div>
+
+        <!-- 사용자 정보 태그 -->
+        <div id="user-tags" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <!-- 개인정보 미입력 안내 -->
+        <div id="no-info-notice" class="hidden mb-6 bg-yellow-50 border border-yellow-200 text-yellow-700 text-sm px-4 py-3 rounded-xl">
+          <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+          <a href="mypage.html" class="underline font-medium">마이페이지</a>에서 학과, 동아리, 관심사를 설정하면 더 정확한 추천을 받을 수 있어요!
+        </div>
+
+        <!-- 학과/동아리 전용 공간 -->
+        <section id="section-exclusive" class="mb-8 hidden">
+          <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-door-open text-blue-600"></i>
+            <span id="section-exclusive-title">내 학과/동아리 전용 공간</span>
+          </h2>
+          <div id="exclusive-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 관심사 기반 추천 -->
+        <section id="section-interest" class="hidden">
+          <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-star text-yellow-400"></i> 관심사 기반 추천
+          </h2>
+          <div id="interest-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 결과 없음 -->
+        <div id="no-result" class="hidden text-center py-16 text-gray-400">
+          <i class="fa-solid fa-map-pin text-5xl mb-4 block"></i>
+          <p class="text-sm">마이페이지에서 학과·동아리·관심사를 설정해보세요!</p>
+        </div>
+
       </div>
-      
-      <section class="mb-8">
-        <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-door-open text-blue-600"></i> 내 학과/동아리 전용 공간
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-              <i class="fa-solid fa-computer text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">삼성 소프트웨어 실습실</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-blue-500"></i>명신관 401호</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">전용 실습실</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
-              <i class="fa-solid fa-people-group text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">sloux 동아리방</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-purple-500"></i>학생회관 303호</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">동아리방</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
-              <i class="fa-solid fa-chalkboard-user text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">컴퓨터과학전공 과방</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-green-500"></i>명신관 411호</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">과방</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section>
-        <h2 class="text-base font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-star text-yellow-400"></i> 관심사 기반 추천
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center">
-              <i class="fa-solid fa-mug-hot text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">명신관 학생식당</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-orange-500"></i>명신관 B1층</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">카페</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-sky-400 to-blue-500 flex items-center justify-center">
-              <i class="fa-solid fa-book-open text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">C.C Plaza</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-blue-500"></i>중앙도서관 2층</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">스터디</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer" onclick="window.location.href='search.html'">
-            <div class="h-36 bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center">
-              <i class="fa-solid fa-couch text-white text-4xl"></i>
-            </div>
-            <div class="p-4">
-              <p class="font-semibold text-gray-800">코딩 라운지</p>
-              <p class="text-xs text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-rose-500"></i>(구)명신관 1층</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">스터디</span>
-                <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
-
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script>
-    (function() {
-      // 이미 초기화된 앱이 있으면 재사용, 없으면 새로 초기화
-      const firebaseConfig = {
-        apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
-        authDomain: "sookmyung-campus-map.firebaseapp.com",
-        projectId: "sookmyung-campus-map",
-        storageBucket: "sookmyung-campus-map.firebasestorage.app",
-        messagingSenderId: "5921349671",
-        appId: "1:5921349671:web:5ff639d22560e28b01ae02"
-      };
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth();
-      const db   = firebase.firestore();
 
-      auth.onAuthStateChanged(async function(user) {
-        if (!user) {
-          window.location.href = 'login.html';
-          return;
+  <script>
+    // Firebase 초기화
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+      authDomain: "sookmyung-campus-map.firebaseapp.com",
+      projectId: "sookmyung-campus-map",
+      storageBucket: "sookmyung-campus-map.firebasestorage.app",
+      messagingSenderId: "5921349671",
+      appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db   = firebase.firestore();
+
+    // 카드 생성
+    function createCard(place) {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition cursor-pointer"
+             onclick="window.location.href='search.html'">
+          <div class="h-36 bg-gradient-to-br ${place.gradient} flex items-center justify-center">
+            <i class="fa-solid ${place.icon} text-white text-4xl"></i>
+          </div>
+          <div class="p-4">
+            <p class="font-semibold text-gray-800">${place.name}</p>
+            <p class="text-xs text-gray-500 mt-0.5">
+              <i class="fa-solid fa-location-dot mr-1 text-blue-400"></i>${place.location}
+            </p>
+            <div class="flex items-center justify-between mt-3">
+              <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">${place.badge}</span>
+              <a href="search.html" class="text-xs text-blue-600 hover:underline font-medium">지도에서 보기 →</a>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // 로그인 확인 -> 사용자 정보 + Firestore 장소 데이터 동시 로드
+    auth.onAuthStateChanged(async function(user) {
+      if (!user) { window.location.href = 'login.html'; return; }
+
+      try {
+        // 사용자 문서 + places 컬렉션 전체를 동시에 불러오기
+        const [userSnap, placesSnap] = await Promise.all([
+          db.collection('users').doc(user.uid).get(),
+          db.collection('places').get()
+        ]);
+
+        // 사용자 정보 파싱
+        const d          = userSnap.exists ? userSnap.data() : {};
+        const nickname   = d.nickname   || user.email || '사용자';
+        const department = d.department || '';
+        const club       = d.club       || '';
+        const interests  = d.interests  || [];
+
+        // Firestore places 문서
+        const PLACES = placesSnap.docs.map(doc => doc.data());
+
+        // 사이드바 닉네임
+        document.getElementById('sidebar-nickname').textContent = nickname;
+
+        // 사용자 정보 태그 렌더링
+        const tagContainer = document.getElementById('user-tags');
+        if (department) tagContainer.innerHTML +=
+          `<span class="bg-blue-100 text-blue-700 text-sm px-3 py-1 rounded-full font-medium">
+            <i class="fa-solid fa-graduation-cap mr-1"></i>${department}</span>`;
+        if (club) tagContainer.innerHTML +=
+          `<span class="bg-purple-100 text-purple-700 text-sm px-3 py-1 rounded-full font-medium">
+            <i class="fa-solid fa-people-group mr-1"></i>동아리: ${club}</span>`;
+        interests.forEach(i => {
+          tagContainer.innerHTML +=
+            `<span class="bg-green-100 text-green-700 text-sm px-3 py-1 rounded-full font-medium">
+              <i class="fa-solid fa-heart mr-1"></i>${i}</span>`;
+        });
+
+        // 개인정보 미입력 안내
+        if (!department && !club && interests.length === 0) {
+          document.getElementById('no-info-notice').classList.remove('hidden');
         }
-        try {
-          const snap = await db.collection('users').doc(user.uid).get();
-          if (snap.exists) {
-            const nickname = snap.data().nickname || user.email || '사용자';
-            const el = document.getElementById('sidebar-nickname');
-            if (el) el.textContent = nickname;
-          }
-        } catch (err) {
-          console.error('닉네임 로드 실패:', err);
+
+        // 학과/동아리 전용 장소 필터링
+        const exclusivePlaces = PLACES.filter(p =>
+          (department && (p.departments || []).includes(department)) ||
+          (club       && (p.clubs       || []).includes(club))
+        );
+
+        if (exclusivePlaces.length > 0) {
+          const titles = [];
+          if (department) titles.push(department);
+          if (club)       titles.push(club + ' 동아리');
+          document.getElementById('section-exclusive-title').textContent =
+            titles.join(' · ') + ' 전용 공간';
+          document.getElementById('exclusive-cards').innerHTML =
+            exclusivePlaces.map(createCard).join('');
+          document.getElementById('section-exclusive').classList.remove('hidden');
         }
-      });
-    })();
+
+        // 관심사 기반 장소 필터링 (전용 공간 중복 제외)
+        const exclusiveNames = new Set(exclusivePlaces.map(p => p.name));
+        const interestPlaces = interests.length > 0
+          ? PLACES.filter(p =>
+              !exclusiveNames.has(p.name) &&
+              (p.interests || []).some(i => interests.includes(i))
+            )
+          : [];
+
+        if (interestPlaces.length > 0) {
+          document.getElementById('interest-cards').innerHTML =
+            interestPlaces.map(createCard).join('');
+          document.getElementById('section-interest').classList.remove('hidden');
+        }
+
+        // 결과 없음
+        if (exclusivePlaces.length === 0 && interestPlaces.length === 0) {
+          document.getElementById('no-result').classList.remove('hidden');
+        }
+
+      } catch (err) {
+        console.error('데이터 로드 실패:', err);
+      }
+
+      // 로딩 종료
+      document.getElementById('loading-overlay').classList.add('hidden');
+      document.getElementById('main-content').classList.remove('hidden');
+    });
   </script>
 </body>
 </html>

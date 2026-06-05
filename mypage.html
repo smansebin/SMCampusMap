@@ -51,10 +51,9 @@
         </div>
       </div>
 
-      <!-- 실제 콘텐츠 (로딩 완료 후 표시) -->
       <div id="main-content" class="hidden space-y-6">
 
-        <!-- 프로필 섹션 -->
+        <!-- 프로필 -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <h2 class="font-bold text-gray-800 text-base mb-4 flex items-center gap-2">
             <i class="fa-solid fa-user text-blue-600"></i> 프로필
@@ -76,7 +75,7 @@
           </button>
         </div>
 
-        <!-- 개인정보 섹션 -->
+        <!-- 개인정보 -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <h2 class="font-bold text-gray-800 text-base mb-4 flex items-center gap-2">
             <i class="fa-solid fa-id-card text-blue-600"></i> 개인정보
@@ -104,13 +103,64 @@
             </div>
             <div>
               <label class="block text-xs text-gray-500 mb-1 font-medium">학과</label>
-              <input id="info-department" type="text" placeholder="학과를 입력하세요"
-                     class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+              <select id="info-department" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">선택 안 함</option>
+                <option value="한국어문학부">한국어문학부</option>
+                <option value="역사문화학과">역사문화학과</option>
+                <option value="프랑스언어·문화학과">프랑스언어·문화학과</option>
+                <option value="중어중문학부">중어중문학부</option>
+                <option value="독일언어·문화학과">독일언어·문화학과</option>
+                <option value="일본학과">일본학과</option>
+                <option value="문헌정보학과">문헌정보학과</option>
+                <option value="교육학부">교육학부</option>
+                <option value="문화관광외식학부">문화관광외식학부</option>
+                <option value="화학과">화학과</option>
+                <option value="생명시스템학부">생명시스템학부</option>
+                <option value="수학과">수학과</option>
+                <option value="통계학과">통계학과</option>
+                <option value="체육교육과">체육교육과</option>
+                <option value="무용과">무용과</option>
+                <option value="기계시스템학부">기계시스템학부</option>
+                <option value="화공생명공학부">화공생명공학부</option>
+                <option value="소프트웨어학부">소프트웨어학부</option>
+                <option value="인공지능학부">인공지능학부</option>
+                <option value="가족자원경영학과">가족자원경영학과</option>
+                <option value="아동복지학부">아동복지학부</option>
+                <option value="의류학과">의류학과</option>
+                <option value="식품영양학과">식품영양학과</option>
+                <option value="정치외교학과">정치외교학과</option>
+                <option value="행정학과">행정학과</option>
+                <option value="홍보광고학과">홍보광고학과</option>
+                <option value="소비자경제학과">소비자경제학과</option>
+                <option value="사회심리학과">사회심리학과</option>
+                <option value="법학부">법학부</option>
+                <option value="경영학부">경영학부</option>
+                <option value="경제학부">경제학부</option>
+                <option value="피아노과">피아노과</option>
+                <option value="관현악과">관현악과</option>
+                <option value="성악과">성악과</option>
+                <option value="작곡과">작곡과</option>
+                <option value="약학부">약학부</option>
+                <option value="시각·영상디자인과">시각·영상디자인과</option>
+                <option value="산업디자인과">산업디자인과</option>
+                <option value="환경디자인과">환경디자인과</option>
+                <option value="공예과">공예과</option>
+                <option value="회화과">회화과</option>
+                <option value="글로벌융합학부">글로벌융합학부</option>
+                <option value="글로벌서비스학부">글로벌서비스학부</option>
+                <option value="영어영문학부">영어영문학부</option>
+                <option value="미디어학부">미디어학부</option>
+              </select>
             </div>
             <div class="col-span-2">
               <label class="block text-xs text-gray-500 mb-1 font-medium">동아리</label>
-              <input id="info-club" type="text" placeholder="동아리명을 입력하세요"
-                     class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+              <select id="info-club" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">선택 안 함</option>
+                <option value="Solux">Solux</option>
+                <option value="SISS">SISS</option>
+                <option value="SEM">SEM</option>
+                <option value="설화연">설화연</option>
+              </select>
             </div>
           </div>
           <button onclick="saveInfo()" class="mt-4 w-full bg-blue-600 text-white text-sm py-2.5 rounded-xl hover:bg-blue-700 transition font-medium">
@@ -118,7 +168,7 @@
           </button>
         </div>
 
-        <!-- 관심사 섹션 -->
+        <!-- 관심사 -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <h2 class="font-bold text-gray-800 text-base mb-1 flex items-center gap-2">
             <i class="fa-solid fa-heart text-blue-600"></i> 관심사
@@ -135,16 +185,14 @@
           <h2 class="font-bold text-gray-800 text-base mb-4 flex items-center gap-2">
             <i class="fa-solid fa-bookmark text-blue-600"></i> 북마크
           </h2>
-          <div id="bookmark-list">
-            <!-- Firestore에서 동적으로 렌더링 -->
-          </div>
+          <div id="bookmark-list"></div>
         </div>
 
       </div>
     </div>
   </main>
 
-  <!-- Firebase SDK -->
+  
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -156,26 +204,20 @@
       projectId: "sookmyung-campus-map",
       storageBucket: "sookmyung-campus-map.firebasestorage.app",
       messagingSenderId: "5921349671",
-      appId: "1:5921349671:web:5ff639d22560e28b01ae02",
-      measurementId: "G-74PTV28XJ8"
+      appId: "1:5921349671:web:5ff639d22560e28b01ae02"
     };
-
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db   = firebase.firestore();
+  </script>
 
-    // 현재 유저 & 관심사 선택 상태
+  <script>
     let currentUser = null;
     let selectedInterests = new Set();
     const ALL_INTERESTS = ['맛집', '카페', '스터디', '조용한공간', '운동', '문화', '휴식'];
 
-    // 페이지 진입: 로그인 확인 후 데이터 로드
     auth.onAuthStateChanged(async function(user) {
-      if (!user) {
-        // 로그인 안 된 상태면 로그인 페이지로
-        window.location.href = 'login.html';
-        return;
-      }
+      if (!user) { window.location.href = 'login.html'; return; }
       currentUser = user;
       await loadUserData();
     });
@@ -185,50 +227,28 @@
       try {
         const snap = await db.collection('users').doc(currentUser.uid).get();
         if (!snap.exists) {
-          // 문서가 없으면 기본값으로 생성
           await db.collection('users').doc(currentUser.uid).set({
-            nickname:   currentUser.email || '사용자',
-            name:       '',
-            studentId:  '',
-            grade:      '',
-            department: '',
-            club:       '',
-            interests:  [],
-            bookmarks:  [],
-            createdAt:  firebase.firestore.FieldValue.serverTimestamp()
+            nickname: currentUser.email || '사용자',
+            name: '', studentId: '', grade: '', department: '', club: '',
+            interests: [], bookmarks: [],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
-          await loadUserData();
-          return;
+          await loadUserData(); return;
         }
-
-        const data = snap.data();
-
-        // 닉네임
-        document.getElementById('nickname').value       = data.nickname   || '';
-        document.getElementById('sidebar-nickname').textContent = data.nickname || '사용자';
-
-        // 개인정보
-        document.getElementById('info-name').value       = data.name       || '';
-        document.getElementById('info-studentId').value  = data.studentId  || '';
-        document.getElementById('info-department').value = data.department  || '';
-        document.getElementById('info-club').value       = data.club        || '';
-
-        // 학년 select
-        const gradeEl = document.getElementById('info-grade');
-        gradeEl.value = data.grade || '';
-
-        // 관심사
-        selectedInterests = new Set(data.interests || []);
+        const d = snap.data();
+        document.getElementById('nickname').value          = d.nickname    || '';
+        document.getElementById('sidebar-nickname').textContent = d.nickname || '사용자';
+        document.getElementById('info-name').value         = d.name        || '';
+        document.getElementById('info-studentId').value    = d.studentId   || '';
+        document.getElementById('info-grade').value        = d.grade       || '';
+        document.getElementById('info-department').value   = d.department  || '';
+        document.getElementById('info-club').value         = d.club        || '';
+        selectedInterests = new Set(d.interests || []);
         renderInterestTags();
-
-        // 북마크
-        renderBookmarks(data.bookmarks || []);
-
-        // 로딩 완료 -> 콘텐츠 표시
+        renderBookmarks(d.bookmarks || []);
         document.getElementById('loading-overlay').classList.add('hidden');
         document.getElementById('main-content').classList.remove('hidden');
-
-      } catch (err) {
+      } catch(err) {
         console.error('데이터 로드 실패:', err);
         alert('데이터를 불러오지 못했습니다. 새로고침 해주세요.');
       }
@@ -236,41 +256,34 @@
 
     // 관심사 태그 렌더링
     function renderInterestTags() {
-      const container = document.getElementById('interest-tags');
-      container.innerHTML = '';
+      const c = document.getElementById('interest-tags');
+      c.innerHTML = '';
       ALL_INTERESTS.forEach(tag => {
         const btn = document.createElement('button');
         btn.textContent = tag;
-        btn.onclick = () => {
-          selectedInterests.has(tag) ? selectedInterests.delete(tag) : selectedInterests.add(tag);
-          renderInterestTags();
-        };
+        btn.onclick = () => { selectedInterests.has(tag) ? selectedInterests.delete(tag) : selectedInterests.add(tag); renderInterestTags(); };
         btn.className = 'text-sm px-4 py-1.5 rounded-full border transition ' +
-          (selectedInterests.has(tag)
-            ? 'bg-gray-900 text-white border-gray-900 font-medium'
-            : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400');
-        container.appendChild(btn);
+          (selectedInterests.has(tag) ? 'bg-gray-900 text-white border-gray-900 font-medium' : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400');
+        c.appendChild(btn);
       });
     }
 
     // 북마크 렌더링
     function renderBookmarks(bookmarks) {
-      const container = document.getElementById('bookmark-list');
-      if (!bookmarks || bookmarks.length === 0) {
-        container.innerHTML =
-          '<p class="text-sm text-gray-400 text-center py-4">저장된 북마크가 없습니다.</p>';
+      const c = document.getElementById('bookmark-list');
+      if (!bookmarks.length) {
+        c.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">저장된 북마크가 없습니다.</p>';
         return;
       }
-      container.innerHTML = bookmarks.map(bm => `
-        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition cursor-pointer mb-2"
-             onclick="window.location.href='search.html'">
+      c.innerHTML = bookmarks.map(bm => `
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition cursor-pointer mb-2">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
               <i class="fa-solid fa-bookmark text-orange-500 text-sm"></i>
             </div>
             <div>
               <p class="text-sm font-medium text-gray-800">${bm.title || ''}</p>
-              <p class="text-xs text-gray-400">${bm.author || ''}</p>
+              <p class="text-xs text-gray-400">${bm.location || ''}</p>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-gray-300"></i>
@@ -281,51 +294,32 @@
     async function saveNickname() {
       const nickname = document.getElementById('nickname').value.trim();
       if (!nickname) { alert('닉네임을 입력해주세요.'); return; }
-      try {
-        await db.collection('users').doc(currentUser.uid).update({ nickname });
-        document.getElementById('sidebar-nickname').textContent = nickname;
-        alert('닉네임이 저장되었습니다!');
-      } catch (err) {
-        console.error(err);
-        alert('저장에 실패했습니다.');
-      }
+      await db.collection('users').doc(currentUser.uid).update({ nickname });
+      document.getElementById('sidebar-nickname').textContent = nickname;
+      alert('닉네임이 저장되었습니다!');
     }
 
     // 개인정보 저장
     async function saveInfo() {
-      try {
-        await db.collection('users').doc(currentUser.uid).update({
-          name:       document.getElementById('info-name').value.trim(),
-          studentId:  document.getElementById('info-studentId').value.trim(),
-          grade:      document.getElementById('info-grade').value,
-          department: document.getElementById('info-department').value.trim(),
-          club:       document.getElementById('info-club').value.trim()
-        });
-        alert('개인정보가 저장되었습니다.');
-      } catch (err) {
-        console.error(err);
-        alert('저장에 실패했습니다.');
-      }
+      await db.collection('users').doc(currentUser.uid).update({
+        name:       document.getElementById('info-name').value.trim(),
+        studentId:  document.getElementById('info-studentId').value.trim(),
+        grade:      document.getElementById('info-grade').value,
+        department: document.getElementById('info-department').value,
+        club:       document.getElementById('info-club').value
+      });
+      alert('개인정보가 저장되었습니다!');
     }
 
     // 관심사 저장
     async function saveInterests() {
-      try {
-        await db.collection('users').doc(currentUser.uid).update({
-          interests: Array.from(selectedInterests)
-        });
-        alert('관심사가 저장되었습니다.');
-      } catch (err) {
-        console.error(err);
-        alert('저장에 실패했습니다.');
-      }
+      await db.collection('users').doc(currentUser.uid).update({ interests: Array.from(selectedInterests) });
+      alert('관심사가 저장되었습니다!');
     }
 
     // 로그아웃
     function logout() {
-      if (confirm('로그아웃 하시겠습니까?')) {
-        auth.signOut().then(() => window.location.href = 'login.html');
-      }
+      if (confirm('로그아웃 하시겠습니까?')) auth.signOut().then(() => window.location.href = 'login.html');
     }
   </script>
 </body>
