@@ -214,6 +214,7 @@
   <script>
     let currentUser = null;
     let selectedInterests = new Set();
+    let userBookmarks = []; // 💡 에러 방지: 북마크 전역 변수 추가!
     const ALL_INTERESTS = ['맛집', '카페', '스터디', '조용한공간', '운동', '문화', '휴식'];
 
     auth.onAuthStateChanged(async function(user) {
@@ -236,18 +237,28 @@
           await loadUserData(); return;
         }
         const d = snap.data();
-        document.getElementById('nickname').value          = d.nickname    || '';
-        document.getElementById('sidebar-nickname').textContent = d.nickname || '사용자';
-        document.getElementById('info-name').value         = d.name        || '';
-        document.getElementById('info-studentId').value    = d.studentId   || '';
-        document.getElementById('info-grade').value        = d.grade       || '';
-        document.getElementById('info-department').value   = d.department  || '';
-        document.getElementById('info-club').value         = d.club        || '';
+        
+        // 데이터 채우기
+        if (document.getElementById('nickname')) document.getElementById('nickname').value = d.nickname || '';
+        if (document.getElementById('sidebar-nickname')) document.getElementById('sidebar-nickname').textContent = d.nickname || '사용자';
+        if (document.getElementById('info-name')) document.getElementById('info-name').value = d.name || '';
+        if (document.getElementById('info-studentId')) document.getElementById('info-studentId').value = d.studentId || '';
+        if (document.getElementById('info-grade')) document.getElementById('info-grade').value = d.grade || '';
+        if (document.getElementById('info-department')) document.getElementById('info-department').value = d.department || '';
+        if (document.getElementById('info-club')) document.getElementById('info-club').value = d.club || '';
+        
         selectedInterests = new Set(d.interests || []);
+        userBookmarks = d.bookmarks || []; // 💡 DB에서 가져온 북마크 저장
+
         renderInterestTags();
-        renderBookmarks(d.bookmarks || []);
-        document.getElementById('loading-overlay').classList.add('hidden');
-        document.getElementById('main-content').classList.remove('hidden');
+        renderBookmarks(); // 💡 매개변수 없이 호출
+        
+        // 로딩 화면 숨기기
+        const overlay = document.getElementById('loading-overlay');
+        const content = document.getElementById('main-content');
+        if (overlay) overlay.classList.add('hidden');
+        if (content) content.classList.remove('hidden');
+        
       } catch(err) {
         console.error('데이터 로드 실패:', err);
         alert('데이터를 불러오지 못했습니다. 새로고침 해주세요.');
@@ -257,6 +268,7 @@
     // 관심사 태그 렌더링
     function renderInterestTags() {
       const c = document.getElementById('interest-tags');
+      if (!c) return;
       c.innerHTML = '';
       ALL_INTERESTS.forEach(tag => {
         const btn = document.createElement('button');
@@ -269,25 +281,29 @@
     }
 
     // 북마크 렌더링
-    function renderBookmarks(bookmarks) {
-      const c = document.getElementById('bookmark-list');
-      if (!bookmarks.length) {
-        c.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">저장된 북마크가 없습니다.</p>';
+    function renderBookmarks() {
+      const list = document.getElementById('bookmark-list');
+      if (!list) return;
+      
+      if (!userBookmarks || userBookmarks.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-gray-400 text-sm">북마크한 장소가 없습니다.</div>`;
         return;
       }
-      c.innerHTML = bookmarks.map(bm => `
-        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition cursor-pointer mb-2">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-              <i class="fa-solid fa-bookmark text-orange-500 text-sm"></i>
+      
+      // 각 북마크 항목을 a 태그로 감싸고 href="main.html?placeId=..." 속성을 부여합니다.
+      list.innerHTML = userBookmarks.map(bm => `
+        <a href="main.html?placeId=${bm.id}" class="flex items-center justify-between p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer mb-2">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-lg">
+              <i class="fa-solid fa-location-dot"></i>
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-800">${bm.title || ''}</p>
+              <p class="font-bold text-gray-800 text-sm mb-0.5">${bm.title || ''}</p>
               <p class="text-xs text-gray-400">${bm.location || ''}</p>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-gray-300"></i>
-        </div>`).join('');
+        </a>`).join('');
     }
 
     // 닉네임 저장
@@ -295,7 +311,7 @@
       const nickname = document.getElementById('nickname').value.trim();
       if (!nickname) { alert('닉네임을 입력해주세요.'); return; }
       await db.collection('users').doc(currentUser.uid).update({ nickname });
-      document.getElementById('sidebar-nickname').textContent = nickname;
+      if (document.getElementById('sidebar-nickname')) document.getElementById('sidebar-nickname').textContent = nickname;
       alert('닉네임이 저장되었습니다!');
     }
 
@@ -322,5 +338,7 @@
       if (confirm('로그아웃 하시겠습니까?')) auth.signOut().then(() => window.location.href = 'login.html');
     }
   </script>
+</body>
+</html>
 </body>
 </html>
