@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <script type="text/javascript"
-    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5c8a994938c79f96005fe5b5e7aa7595">
+    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5c8a994938c79f96005fe5b5e7aa7595&libraries=services">
   </script>
   <style>
     .map-placeholder {
@@ -16,6 +16,8 @@
         url("https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Seoul_satellite.jpg/1280px-Seoul_satellite.jpg");
     }
     .active-nav { background-color: rgba(255,255,255,0.2); border-radius: 0.75rem; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
   </style>
 </head>
 <body class="flex h-screen overflow-hidden bg-gray-100">
@@ -79,17 +81,28 @@
   <main class="flex-1 relative overflow-hidden">
     <div id="map" class="w-full h-full"></div>
 
-    <div id="marker-popup" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl p-4 w-72 z-10">
-      <div class="flex items-center justify-between mb-2">
-        <h3 id="popup-title" class="font-bold text-gray-800"></h3>
-        <button onclick="document.getElementById('marker-popup').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
-          <i class="fa-solid fa-xmark"></i>
+    <div id="marker-popup" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-5 w-[340px] z-30 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="document.getElementById('marker-popup').classList.add('hidden')" class="text-gray-500 hover:text-gray-800 transition text-lg">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <h3 id="popup-title" class="font-bold text-gray-800 text-lg">장소 이름</h3>
+        <button id="bookmark-btn" class="transition text-lg">
+          <i id="bookmark-icon" class="fa-regular fa-heart text-gray-400"></i>
         </button>
       </div>
-      <p class="text-sm text-gray-500 mb-3">숙명여자대학교 내 건물</p>
-      <a href="search.html" class="block w-full text-center bg-blue-600 text-white text-sm py-2 rounded-xl hover:bg-blue-700 transition">
-        길 안내 보기
-      </a>
+
+      <div class="flex flex-col gap-3 mb-4">
+        <img id="popup-img-1" src="https://via.placeholder.com/400x200?text=Building+Photo" alt="건물 사진" class="w-full h-36 object-cover rounded-xl border border-gray-200">
+        <img id="popup-img-2" src="https://via.placeholder.com/400x200?text=Floor+Plan+Information" alt="내부 안내도" class="w-full h-40 object-cover rounded-xl border border-gray-200">
+      </div>
+
+      <div>
+        <h4 id="popup-building-name" class="font-bold text-gray-800 text-base mb-1">건물명</h4>
+        <p id="popup-desc" class="text-sm text-blue-600 leading-relaxed font-medium break-keep">
+          이동 방법이나 상세 위치가 여기에 표시됩니다.
+        </p>
+      </div>
     </div>
 
     <!-- 현재 위치 버튼 -->
@@ -99,84 +112,208 @@
     </button>
   </main>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  
   <script>
-    // 기존 검색 및 팝업 제어 함수
-    function goSearch() {
-      const q = document.getElementById('search-input').value;
-      if (q) window.location.href = 'search.html?q=' + encodeURIComponent(q);
-      else window.location.href = 'search.html';
-    }
-    function quickFilter(keyword) {
-      document.getElementById('search-input').value = keyword;
-      window.location.href = 'search.html?q=' + encodeURIComponent(keyword);
-    }
-    function showMarkerInfo(name) {
-      document.getElementById('popup-title').textContent = name;
-      document.getElementById('marker-popup').classList.remove('hidden');
-    }
-    document.getElementById('search-input').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') goSearch();
-    });
+    // Firebase 초기화
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+      authDomain: "sookmyung-campus-map.firebaseapp.com",
+      projectId: "sookmyung-campus-map",
+      storageBucket: "sookmyung-campus-map.firebasestorage.app",
+      messagingSenderId: "5921349671",
+      appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db   = firebase.firestore();
+
+    // 전역 변수 설정
+    let currentUser = null;
+    let userBookmarks = []; // 현재 사용자의 북마크 목록
+    let currentSelectedPlace = null; // 팝업에 표시된 현재 장소 객체
 
     var mapContainer = document.getElementById('map');
     var mapOption = {
       center: new kakao.maps.LatLng(37.544900, 126.966800),
-      level: 2
+      level: 3
     };
     var map = new kakao.maps.Map(mapContainer, mapOption);
+    var ps = new kakao.maps.services.Places();
+    var markers = [];
 
-    var positions = [
-      { title: '순헌관',       latlng: new kakao.maps.LatLng(37.546475, 126.964692), icon: 'fa-school'   },
-      { title: '르네상스플라자', latlng: new kakao.maps.LatLng(37.545000, 126.965000), icon: 'fa-building' }
-    ];
-
-    positions.forEach(function(pos) {
-      var content = '<div class="relative group cursor-pointer" onclick="showMarkerInfo(\'' + pos.title + '\')">' +
-        '<div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white">' +
-          '<i class="fa-solid ' + pos.icon + ' text-white text-xs"></i>' +
-          '</div>' +
-          '<div class="hidden group-hover:block absolute bottom-10 left-1/2 -translate-x-1/2 bg-white text-xs px-2 py-1 rounded shadow whitespace-nowrap text-gray-700">' +
-            pos.title + '</div></div>';
-      new kakao.maps.CustomOverlay({ position: pos.latlng, content: content, yAnchor: 1 }).setMap(map);
+    // 로그인 및 유저 데이터 불러오기
+    auth.onAuthStateChanged(async function(user) {
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      currentUser = user;
+      try {
+        const snap = await db.collection('users').doc(user.uid).get();
+        if (snap.exists) {
+          const data = snap.data();
+          document.getElementById('sidebar-nickname').textContent = data.nickname || user.email || '사용자';
+          userBookmarks = data.bookmarks || [];
+          
+          // 초기 화면에 북마크된 장소들만 마커로 표시
+          displayBookmarkMarkers();
+        } else {
+          // 신규 유저 데이터 생성
+          await db.collection('users').doc(user.uid).set({
+            nickname: user.email || '사용자',
+            bookmarks: [],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      } catch (err) {
+        console.error('유저 정보 로드 실패:', err);
+      }
     });
-  </script>
 
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script>
-    (function() {
-      // 이미 초기화된 앱이 있으면 재사용, 없으면 새로 초기화
-      const firebaseConfig = {
-        apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
-        authDomain: "sookmyung-campus-map.firebaseapp.com",
-        projectId: "sookmyung-campus-map",
-        storageBucket: "sookmyung-campus-map.firebasestorage.app",
-        messagingSenderId: "5921349671",
-        appId: "1:5921349671:web:5ff639d22560e28b01ae02"
-      };
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth();
-      const db   = firebase.firestore();
-
-      auth.onAuthStateChanged(async function(user) {
-        if (!user) {
-          window.location.href = 'login.html';
-          return;
-        }
-        try {
-          const snap = await db.collection('users').doc(user.uid).get();
-          if (snap.exists) {
-            const nickname = snap.data().nickname || user.email || '사용자';
-            const el = document.getElementById('sidebar-nickname');
-            if (el) el.textContent = nickname;
-          }
-        } catch (err) {
-          console.error('닉네임 로드 실패:', err);
-        }
+    function clearMarkers() {
+      markers.forEach(function(marker) {
+        marker.setMap(null);
       });
-    })();
+      markers = [];
+    }
+
+    // 북마크 지도에 표시
+    function displayBookmarkMarkers() {
+      clearMarkers();
+      if (userBookmarks.length === 0) return;
+
+      var bounds = new kakao.maps.LatLngBounds();
+
+      userBookmarks.forEach(function(bm) {
+        var position = new kakao.maps.LatLng(bm.lat, bm.lng);
+        var marker = new kakao.maps.Marker({
+          map: map,
+          position: position
+        });
+
+        markers.push(marker);
+        bounds.extend(position);
+
+        // 카카오 장소 검색 객체와 유사하게 포맷팅
+        var placeObj = {
+          id: bm.id,
+          place_name: bm.title,
+          address_name: bm.location,
+          y: bm.lat,
+          x: bm.lng
+        };
+
+        kakao.maps.event.addListener(marker, 'click', function() {
+          showMarkerInfo(placeObj);
+        });
+      });
+      map.setBounds(bounds);
+    }
+
+    // 2. 검색 기능 연동
+    function goSearch() {
+      const keyword = document.getElementById('search-input').value.trim();
+      if (!keyword) { alert('검색어를 입력해주세요.'); return; }
+      searchPlaces(keyword);
+    }
+
+    function quickFilter(keyword) {
+      document.getElementById('search-input').value = keyword;
+      searchPlaces(keyword);
+    }
+
+    document.getElementById('search-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') goSearch();
+    });
+
+    function searchPlaces(keyword) {
+      clearMarkers();
+      ps.keywordSearch('숙명여대 ' + keyword, placesSearchCB);
+    }
+
+    function placesSearchCB(data, status) {
+      if (status === kakao.maps.services.Status.ZERO_RESULT) { alert('검색 결과가 없습니다.'); return; }
+      if (status !== kakao.maps.services.Status.OK) { alert('검색 중 오류가 발생했습니다.'); return; }
+
+      var bounds = new kakao.maps.LatLngBounds();
+      data.forEach(function(place) {
+        var position = new kakao.maps.LatLng(place.y, place.x);
+        var marker = new kakao.maps.Marker({ map: map, position: position });
+        markers.push(marker);
+        bounds.extend(position);
+
+        kakao.maps.event.addListener(marker, 'click', function() {
+          showMarkerInfo(place); // 객체 전체를 넘김
+        });
+      });
+      map.setBounds(bounds);
+    }
+
+    // 3. 팝업창 및 북마크(하트) UI 처리
+    function showMarkerInfo(place) {
+      currentSelectedPlace = place;
+      
+      document.getElementById('popup-title').textContent = place.place_name;
+      document.getElementById('popup-building-name').textContent = place.address_name || place.place_name;
+      document.getElementById('popup-desc').textContent = place.place_name + "으로 가는 이동 방법 및 주변 특이사항 정보가 표시되는 공간입니다.";
+      
+      // 북마크 여부 확인 후 하트 아이콘 업데이트
+      updateBookmarkIcon();
+      
+      document.getElementById('marker-popup').classList.remove('hidden');
+    }
+
+    function updateBookmarkIcon() {
+      const icon = document.getElementById('bookmark-icon');
+      const isBookmarked = userBookmarks.some(bm => bm.id === currentSelectedPlace.id);
+      
+      if (isBookmarked) {
+        icon.classList.remove('fa-regular', 'text-gray-400');
+        icon.classList.add('fa-solid', 'text-red-500'); // 채워진 하트 (빨간색)
+      } else {
+        icon.classList.remove('fa-solid', 'text-red-500');
+        icon.classList.add('fa-regular', 'text-gray-400'); // 빈 하트 (회색)
+      }
+    }
+
+    // 4. 하트 클릭 이벤트 (Firebase에 추가/삭제)
+    document.getElementById('bookmark-btn').addEventListener('click', async function() {
+      if (!currentUser || !currentSelectedPlace) return;
+
+      const placeId = currentSelectedPlace.id;
+      const isBookmarked = userBookmarks.some(bm => bm.id === placeId);
+
+      if (isBookmarked) {
+        // 이미 북마크 되어있다면 삭제
+        userBookmarks = userBookmarks.filter(bm => bm.id !== placeId);
+      } else {
+        // 새롭게 북마크 추가 (mypage.html에서 불러오기 위해 title, location 및 위치 정보 저장)
+        userBookmarks.push({
+          id: currentSelectedPlace.id,
+          title: currentSelectedPlace.place_name,
+          location: currentSelectedPlace.address_name,
+          lat: currentSelectedPlace.y,
+          lng: currentSelectedPlace.x
+        });
+      }
+
+      // UI 즉시 변경
+      updateBookmarkIcon();
+
+      // Firestore DB 업데이트
+      try {
+        await db.collection('users').doc(currentUser.uid).update({
+          bookmarks: userBookmarks
+        });
+      } catch (error) {
+        console.error('북마크 업데이트 실패:', error);
+        alert('북마크 상태를 저장하지 못했습니다.');
+      }
+    });
+
   </script>
 </body>
 </html>
