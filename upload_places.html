@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <title>장소 데이터 업로드</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 60px auto; padding: 0 20px; }
+    button { padding: 16px 32px; font-size: 18px; background: #2563eb; color: white;
+             border: none; border-radius: 12px; cursor: pointer; width: 100%; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    #log { margin-top: 20px; font-size: 13px; background: #f8fafc;
+           border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;
+           white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h2 style="color:#1e40af;">📍 Firestore 장소 데이터 업로드</h2>
+  <p style="color:#6b7280; font-size:14px;">버튼을 클릭하면 아래 장소 목록이 Firestore <code>places</code> 컬렉션에 업로드됩니다.</p>
+  <button id="btn" onclick="upload()">Firestore에 장소 데이터 업로드</button>
+  <div id="log">업로드 로그가 여기에 표시됩니다...</div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+      authDomain: "sookmyung-campus-map.firebaseapp.com",
+      projectId: "sookmyung-campus-map",
+      storageBucket: "sookmyung-campus-map.firebasestorage.app",
+      messagingSenderId: "5921349671",
+      appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+    });
+    const db = firebase.firestore();
+    const logEl = document.getElementById('log');
+    function log(msg) { logEl.textContent += msg + '\n'; logEl.scrollTop = logEl.scrollHeight; }
+
+    // ══════════════════════════════════════════════════════════════════
+    // 장소 데이터 — 새 장소를 추가하려면 이 배열에 객체를 추가하세요
+    // 필드 설명:
+    //   name        : 장소 이름
+    //   location    : 위치 (건물명 + 호수)
+    //   badge       : 카드에 표시될 태그 라벨
+    //   departments : 이 장소를 이용할 수 있는 학과 배열 (없으면 [])
+    //   clubs       : 이 장소를 이용할 수 있는 동아리 배열 (없으면 [])
+    //   interests   : 관련 관심사 배열 (맛집/카페/스터디/조용한공간/운동/문화/휴식)
+    //   gradient    : 카드 배경색 (Tailwind 그라데이션 클래스)
+    //   icon        : Font Awesome 아이콘 클래스 (fa- 로 시작)
+    // ══════════════════════════════════════════════════════════════════
+    const PLACES = [
+
+      // ── 소프트웨어/AI 계열 ────────────────────────────────────────────
+      {
+        name: '삼성 소프트웨어 실습실', location: '명신관 401호', badge: '전용 실습실',
+        departments: ['소프트웨어학부','인공지능학부'], clubs: [], interests: ['스터디'],
+        gradient: 'from-blue-400 to-blue-600', icon: 'fa-computer'
+      },
+      {
+        name: '컴퓨터과학전공 과방', location: '명신관 411호', badge: '과방',
+        departments: ['소프트웨어학부','인공지능학부'], clubs: [], interests: [],
+        gradient: 'from-green-400 to-teal-500', icon: 'fa-chalkboard-user'
+      },
+      {
+        name: '코딩 라운지', location: '(구)명신관 1층', badge: '스터디',
+        departments: ['소프트웨어학부','인공지능학부','글로벌융합학부'], clubs: [], interests: ['스터디'],
+        gradient: 'from-pink-400 to-rose-500', icon: 'fa-couch'
+      },
+
+      // ── 이공계 계열 ───────────────────────────────────────────────────
+      {
+        name: '화학실험실', location: '과학관 412호', badge: '전용 실험실',
+        departments: ['화학과','화공생명공학부'], clubs: [], interests: [],
+        gradient: 'from-orange-400 to-red-500', icon: 'fa-flask'
+      },
+      {
+        name: '생명과학 실험실', location: '과학관 305호', badge: '전용 실험실',
+        departments: ['생명시스템학부'], clubs: [], interests: [],
+        gradient: 'from-lime-400 to-green-500', icon: 'fa-dna'
+      },
+      {
+        name: '기계공학 실험동', location: '과학관 201호', badge: '전용 실험실',
+        departments: ['기계시스템학부'], clubs: [], interests: [],
+        gradient: 'from-gray-500 to-gray-700', icon: 'fa-gears'
+      },
+      {
+        name: '수학·통계 열람실', location: '명신관 302호', badge: '전용 열람실',
+        departments: ['수학과','통계학과'], clubs: [], interests: ['스터디','조용한공간'],
+        gradient: 'from-cyan-400 to-blue-500', icon: 'fa-calculator'
+      },
+      {
+        name: '약학 실습실', location: '약학대학 B102호', badge: '전용 실습실',
+        departments: ['약학부'], clubs: [], interests: [],
+        gradient: 'from-emerald-400 to-teal-600', icon: 'fa-pills'
+      },
+
+      // ── 음악 계열 ─────────────────────────────────────────────────────
+      {
+        name: '피아노 연습실', location: '음악대학 1~3층', badge: '전용 연습실',
+        departments: ['피아노과','관현악과','성악과','작곡과'], clubs: [], interests: ['문화'],
+        gradient: 'from-rose-400 to-pink-600', icon: 'fa-music'
+      },
+      {
+        name: '르네상스홀 연습 무대', location: '르네상스플라자 4층', badge: '공연 연습',
+        departments: ['피아노과','관현악과','성악과','작곡과','무용과'], clubs: [], interests: ['문화'],
+        gradient: 'from-fuchsia-400 to-purple-600', icon: 'fa-masks-theater'
+      },
+      {
+        name: '무용 연습실', location: '중앙도서관 B124호', badge: '전용 연습실',
+        departments: ['무용과','체육교육과'], clubs: [], interests: ['운동'],
+        gradient: 'from-pink-300 to-rose-500', icon: 'fa-person-walking'
+      },
+
+      // ── 예술·디자인 계열 ──────────────────────────────────────────────
+      {
+        name: '디자인 스튜디오', location: '미술대학 202호', badge: '작업 공간',
+        departments: ['시각·영상디자인과','산업디자인과','환경디자인과','공예과','회화과'],
+        clubs: [], interests: ['문화'],
+        gradient: 'from-amber-400 to-orange-500', icon: 'fa-palette'
+      },
+      {
+        name: '공예 실습실', location: '미술대학 301호', badge: '전용 실습실',
+        departments: ['공예과'], clubs: [], interests: [],
+        gradient: 'from-yellow-400 to-amber-500', icon: 'fa-scissors'
+      },
+
+      // ── 인문·사회 계열 ────────────────────────────────────────────────
+      {
+        name: '진리 라운지', location: '진리관 501호', badge: '전용 스터디룸',
+        departments: ['법학부'], clubs: [], interests: ['스터디'],
+        gradient: 'from-slate-500 to-gray-700', icon: 'fa-scale-balanced'
+      },
+      {
+        name: '경영학 토론실', location: '명신관 205호', badge: '세미나실',
+        departments: ['경영학부','경제학부','소비자경제학과'], clubs: [], interests: ['스터디'],
+        gradient: 'from-sky-400 to-blue-600', icon: 'fa-briefcase'
+      },
+      {
+        name: '미디어 편집실', location: '르네상스관 302호', badge: '전용 편집실',
+        departments: ['미디어학부','홍보광고학과'], clubs: [], interests: ['문화'],
+        gradient: 'from-red-400 to-rose-600', icon: 'fa-video'
+      },
+      {
+        name: '아동복지 관찰실', location: '행소관 401호', badge: '전용 실습실',
+        departments: ['아동복지학부','가족자원경영학과'], clubs: [], interests: [],
+        gradient: 'from-green-300 to-emerald-500', icon: 'fa-children'
+      },
+      {
+        name: '식품 실험 조리실', location: '한국음식교육연구원 B1층', badge: '전용 실습실',
+        departments: ['식품영양학과','문화관광외식학부'], clubs: [], interests: ['맛집'],
+        gradient: 'from-orange-300 to-amber-500', icon: 'fa-utensils'
+      },
+      {
+        name: '의류 봉제 실습실', location: '순헌관 302호', badge: '전용 실습실',
+        departments: ['의류학과'], clubs: [], interests: [],
+        gradient: 'from-violet-300 to-purple-500', icon: 'fa-shirt'
+      },
+
+      // ── 동아리 전용 ───────────────────────────────────────────────────
+      {
+        name: 'Solux 동아리방', location: '학생회관 303호', badge: '동아리방',
+        departments: [], clubs: ['Solux'], interests: ['스터디'],
+        gradient: 'from-purple-400 to-purple-600', icon: 'fa-people-group'
+      },
+      {
+        name: 'SISS 동아리방', location: '학생회관 201호', badge: '동아리방',
+        departments: [], clubs: ['SISS'], interests: ['스터디'],
+        gradient: 'from-blue-400 to-indigo-600', icon: 'fa-landmark'
+      },
+      {
+        name: 'SEM 동아리방', location: '학생회관 202호', badge: '동아리방',
+        departments: [], clubs: ['SEM'], interests: [],
+        gradient: 'from-emerald-400 to-green-600', icon: 'fa-seedling'
+      },
+      {
+        name: '설화연 동아리방', location: '학생회관 305호', badge: '동아리방',
+        departments: [], clubs: ['설화연'], interests: ['문화'],
+        gradient: 'from-rose-300 to-pink-500', icon: 'fa-fire-flame-curved'
+      },
+
+      // ── 관심사 공통 장소 ──────────────────────────────────────────────
+      {
+        name: 'C.C Plaza', location: '중앙도서관 2층', badge: '스터디',
+        departments: [], clubs: [], interests: ['스터디','조용한공간'],
+        gradient: 'from-sky-400 to-blue-500', icon: 'fa-book-open'
+      },
+      {
+        name: '여성문학관', location: '중앙도서관 3층', badge: '열람실',
+        departments: [], clubs: [], interests: ['스터디','조용한공간'],
+        gradient: 'from-indigo-400 to-blue-600', icon: 'fa-book'
+      },
+      {
+        name: '명신관 학생식당', location: '명신관 B1층', badge: '식당·카페',
+        departments: [], clubs: [], interests: ['맛집','카페'],
+        gradient: 'from-amber-300 to-orange-400', icon: 'fa-mug-hot'
+      },
+      {
+        name: '순헌관 학생식당', location: '순헌관 B1층', badge: '식당·카페',
+        departments: [], clubs: [], interests: ['카페','맛집','휴식'],
+        gradient: 'from-yellow-300 to-amber-400', icon: 'fa-coffee'
+      },
+      {
+        name: '건강체육실', location: '순헌관 B101호', badge: '운동시설',
+        departments: [], clubs: [], interests: ['운동'],
+        gradient: 'from-orange-400 to-red-500', icon: 'fa-dumbbell'
+      },
+      {
+        name: '학생문화관 라운지', location: '학생회관 1층', badge: '휴식',
+        departments: [], clubs: [], interests: ['휴식','카페'],
+        gradient: 'from-pink-300 to-rose-400', icon: 'fa-couch'
+      },
+      {
+        name: '문화·공연홀', location: '백주년기념관 501호', badge: '문화공간',
+        departments: [], clubs: [], interests: ['문화'],
+        gradient: 'from-fuchsia-400 to-violet-600', icon: 'fa-film'
+      }
+    ];
+
+    async function upload() {
+      const btn = document.getElementById('btn');
+      btn.disabled = true;
+      logEl.textContent = '';
+      log('⏳ 업로드 시작... 총 ' + PLACES.length + '개 장소\n');
+      let success = 0, fail = 0;
+      for (const place of PLACES) {
+        try {
+          await db.collection('places').add(place);
+          log('✅ ' + place.name);
+          success++;
+        } catch(err) {
+          log('❌ ' + place.name + ' — ' + err.message);
+          fail++;
+        }
+      }
+      log('\n🎉 완료! 성공: ' + success + '개 / 실패: ' + fail + '개');
+      log('Firebase 콘솔 → Firestore → places 컬렉션을 확인해보세요!');
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
