@@ -6,10 +6,12 @@
   <title>숙명 캠퍼스 맵 - 커뮤니티</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5c8a994938c79f96005fe5b5e7aa7595&libraries=services"></script>
 </head>
 <body class="flex h-screen overflow-hidden bg-gray-50">
 
-  <!-- 좌측 사이드바 (공통) -->
+
+  <!-- 좌측 사이드바 -->
   <aside class="w-64 bg-blue-700 flex flex-col text-white flex-shrink-0">
     <div class="flex items-center gap-3 px-5 py-5 border-b border-blue-600">
       <div class="w-9 h-9 bg-white rounded-xl flex items-center justify-center">
@@ -18,135 +20,353 @@
       <span class="font-bold text-lg">숙명 캠퍼스 맵</span>
     </div>
     <nav class="flex-1 px-4 py-4 space-y-1">
-      <a href="main.html"      class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
-        <i class="fa-solid fa-map w-5 text-center"></i> 지도 홈
+      <a href="main.html"
+        class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+        <i class="fa-solid fa-map w-5 text-center"></i>지도 홈
       </a>
-      <a href="recommend.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
-        <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i> 맞춤 추천 장소
+      <a href="recommend.html"
+        class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+        <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>맞춤 추천 장소
       </a>
-      <a href="community.html" class="flex items-center gap-3 px-3 py-2.5 bg-white/20 rounded-xl text-sm font-medium">
-        <i class="fa-solid fa-users w-5 text-center"></i> 커뮤니티
+      <a href="community.html"
+        class="flex items-center gap-3 px-3 py-2.5 bg-white/20 rounded-xl text-sm font-medium">
+        <i class="fa-solid fa-users w-5 text-center"></i>커뮤니티
       </a>
     </nav>
+    <!-- 마이페이지 -->
     <div class="px-4 py-4 border-t border-blue-600">
-      <a href="mypage.html" class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
+      <a href="mypage.html"
+        class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-600 rounded-xl text-sm transition">
         <img src="https://api.dicebear.com/7.x/notionists/svg?seed=sookmyung" class="w-8 h-8 rounded-full bg-white"/>
         <div>
-          <p id="sidebar-nickname" class="font-medium text-sm">로딩 중...</p>
-          <p class="text-xs text-blue-300">마이페이지</p>
+          <p id="sidebar-nickname" class="font-medium text-sm">로딩 중...
+          </p>
+          <p class="text-xs text-blue-300">
+            마이페이지
+          </p>
         </div>
       </a>
     </div>
   </aside>
 
-  <!-- 메인 콘텐츠 -->
-  <main class="flex-1 overflow-y-auto">
-    <div class="max-w-2xl mx-auto px-6 py-8">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">커뮤니티</h1>
-        <p class="text-sm text-gray-500 mt-1">숙명인들이 직접 공유한 장소를 확인해보세요</p>
-      </div>
+  <main class="flex-1 flex flex-col h-screen overflow-y-auto bg-gray-50/50">
+    <header class="bg-white border-b px-8 py-5 flex items-center justify-between sticky top-0 z-10 flex-shrink-0">
+      <h1 class="text-xl font-bold text-gray-800">커뮤니티</h1>
+      <button onclick="openWriteModal()" class="px-5 py-2 bg-blue-600 text-white rounded-full text-sm font-bold shadow-sm hover:bg-blue-700 transition flex items-center gap-2">
+        <i class="fa-solid fa-pen"></i> 장소 공유
+      </button>
+    </header>
 
-      <div class="flex items-center justify-between mb-4">
-        <button onclick="openShareModal()" class="bg-blue-600 text-white text-sm px-4 py-2 rounded-xl hover:bg-blue-700 transition flex items-center gap-2">
-          <i class="fa-solid fa-plus"></i> 장소 공유
-        </button>
-        <div class="flex gap-2">
-          <button class="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-full font-medium">최신순</button>
-          <button class="text-xs px-3 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full hover:bg-gray-50">인기순</button>
-        </div>
-      </div>
-
-      <div class="space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="text-sm font-semibold text-gray-800">눈송이</span>
-            <span class="text-xs text-gray-400">3시간 전</span>
-          </div>
-          <div class="flex gap-2 mb-2">
-            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">#맛집</span>
-            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">#캠퍼스</span>
-          </div>
-          <p class="font-semibold text-gray-800 text-sm">학교 앞 맛집 목록</p>
-          <p class="text-xs text-gray-500 mt-1">주관적 학교 근처 맛집 모음</p>
-          <div class="flex items-center justify-between mt-3">
-            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
-            <span class="text-xs text-gray-400">❤️ 24</span>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="text-sm font-semibold text-gray-800">이공송이</span>
-            <span class="text-xs text-gray-400">1일 전</span>
-          </div>
-          <div class="flex gap-2 mb-2">
-            <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">#공부스팟</span>
-            <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">#조용한곳</span>
-          </div>
-          <p class="font-semibold text-gray-800 text-sm">노트북 사용 장소</p>
-          <p class="text-xs text-gray-500 mt-1">노트북 사용 가능한 도서관 자리 목록</p>
-          <div class="flex items-center justify-between mt-3">
-            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
-            <span class="text-xs text-gray-400">❤️ 57</span>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="text-sm font-semibold text-gray-800">미대송이</span>
-            <span class="text-xs text-gray-400">2일 전</span>
-          </div>
-          <div class="flex gap-2 mb-2">
-            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">#꿀팁</span>
-            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">#프린터</span>
-          </div>
-          <p class="font-semibold text-gray-800 text-sm">저렴한 프린터 위치 알려드려요 🖨️</p>
-          <p class="text-xs text-gray-500 mt-1">흑백 기준 70원 이하인 곳들 모아놨습니당 저장하고 보세요</p>
-          <div class="flex items-center justify-between mt-3">
-            <a href="search.html" class="text-xs text-blue-600 hover:underline">지도에서 보기</a>
-            <span class="text-xs text-gray-400">❤️ 89</span>
-          </div>
+    <div class="max-w-3xl w-full mx-auto px-8 py-8">
+      <div id="post-list" class="space-y-6 pb-10">
+        <div class="text-center py-20 text-gray-400">
+          <i class="fa-solid fa-spinner fa-spin text-3xl mb-3"></i>
+          <p>게시글을 불러오는 중입니다...</p>
         </div>
       </div>
     </div>
   </main>
 
+  <div id="write-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50 transition-opacity">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+        <h2 class="text-lg font-bold text-gray-800">장소 공유하기</h2>
+        <button onclick="closeWriteModal()" class="text-gray-400 hover:text-gray-600">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">공유할 장소 선택 <span class="text-blue-500 font-normal ml-1 text-xs">(지도의 마커를 클릭하세요)</span></label>
+          <div id="modal-map" class="w-full h-48 bg-gray-200 rounded-xl border"></div>
+          <div id="selected-place-info" class="mt-2 text-sm text-blue-600 font-medium hidden">
+            <i class="fa-solid fa-location-dot mr-1"></i> <span id="selected-place-name">장소가 선택되었습니다.</span>
+          </div>
+        </div>
 
-  <!-- Firebase SDK -->
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">제목</label>
+          <input type="text" id="post-title" placeholder="어떤 장소인가요?" class="w-full border border-gray-300 px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">내용</label>
+          <textarea id="post-content" rows="4" placeholder="장소에 대한 꿀팁이나 후기를 자유롭게 적어주세요!" class="w-full border border-gray-300 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-2">
+        <button onclick="closeWriteModal()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition">취소</button>
+        <button onclick="uploadPost()" class="px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition">공유하기</button>
+      </div>
+    </div>
+  </div>
+
+
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  
   <script>
-    (function() {
-      // 이미 초기화된 앱이 있으면 재사용, 없으면 새로 초기화
-      const firebaseConfig = {
-        apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
-        authDomain: "sookmyung-campus-map.firebaseapp.com",
-        projectId: "sookmyung-campus-map",
-        storageBucket: "sookmyung-campus-map.firebasestorage.app",
-        messagingSenderId: "5921349671",
-        appId: "1:5921349671:web:5ff639d22560e28b01ae02"
-      };
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth();
-      const db   = firebase.firestore();
+    // Firebase 초기화
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZ8KlToWKa6BVVeuMtNF7SOkdRkEjrF0s",
+      authDomain: "sookmyung-campus-map.firebaseapp.com",
+      projectId: "sookmyung-campus-map",
+      storageBucket: "sookmyung-campus-map.firebasestorage.app",
+      messagingSenderId: "5921349671",
+      appId: "1:5921349671:web:5ff639d22560e28b01ae02"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db   = firebase.firestore();
 
-      auth.onAuthStateChanged(async function(user) {
-        if (!user) {
-          window.location.href = 'login.html';
+    let currentUser = null;
+    let currentUserData = null; // 닉네임, 북마크 정보 등
+    
+    // 모달 및 지도 관련 변수
+    let modalMap = null;
+    let allPlaces = [];
+    let modalMarkers = [];
+    let selectedPlace = null; // 선택된 장소 데이터
+
+    auth.onAuthStateChanged(async function(user) {
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      currentUser = user;
+
+      const snap = await db.collection('users').doc(user.uid).get();
+
+      if (snap.exists) {
+        currentUserData = snap.data();
+
+        const nicknameEl =
+          document.getElementById('sidebar-nickname');
+
+        if (nicknameEl) {
+          nicknameEl.textContent =
+            currentUserData.nickname ||
+            user.email ||
+            '사용자';
+        }
+
+      } else {
+        currentUserData = {
+          nickname: '사용자',
+          bookmarks: []
+        };
+
+        const nicknameEl =
+          document.getElementById('sidebar-nickname');
+
+        if (nicknameEl) {
+          nicknameEl.textContent = '사용자';
+        }
+      }
+
+      loadPlacesData();
+      loadPosts();
+    });
+
+    // Firestore에서 모든 장소 데이터 불러오기 (모달 지도 마커용)
+    async function loadPlacesData() {
+      try {
+        const snap = await db.collection('places').get();
+        allPlaces = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      } catch (err) {
+        console.error("장소 데이터 로드 실패:", err);
+      }
+    }
+
+    // 커뮤니티 피드 불러오기
+    async function loadPosts() {
+      const listEl = document.getElementById('post-list');
+      try {
+        // posts 컬렉션에서 최신순으로 가져오기
+        const snap = await db.collection('posts').orderBy('createdAt', 'desc').get();
+        
+        if (snap.empty) {
+          listEl.innerHTML = `<div class="text-center py-20 text-gray-400">아직 공유된 장소가 없습니다. 첫 번째로 장소를 공유해보세요!</div>`;
           return;
         }
-        try {
-          const snap = await db.collection('users').doc(user.uid).get();
-          if (snap.exists) {
-            const nickname = snap.data().nickname || user.email || '사용자';
-            const el = document.getElementById('sidebar-nickname');
-            if (el) el.textContent = nickname;
-          }
-        } catch (err) {
-          console.error('닉네임 로드 실패:', err);
+
+        let html = '';
+        const userBookmarks = currentUserData.bookmarks || [];
+        const bookmarkedIds = userBookmarks.map(b => b.id);
+
+        snap.forEach(doc => {
+          const post = doc.data();
+          const isBookmarked = bookmarkedIds.includes(post.placeId);
+          const heartIcon = isBookmarked ? 'fa-solid text-red-500' : 'fa-regular text-gray-400';
+          
+          // 날짜 포맷 (간단 처리)
+          const dateStr = post.createdAt ? new Date(post.createdAt.toDate()).toLocaleDateString() : '';
+
+          // 장소 데이터 통째로 전달하기 위해 JSON 변환 (작은따옴표 이스케이프 처리)
+          const placeInfoJson = JSON.stringify({
+            id: post.placeId,
+            name: post.placeName,
+            location: post.placeLocation,
+            lat: post.lat,
+            lng: post.lng
+          }).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+
+          html += `
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+              <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold">
+                    ${(post.authorNickname || '익명').charAt(0)}
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-gray-800 text-base">${post.title}</h3>
+                    <p class="text-xs text-gray-500">${post.authorNickname || '익명'} · ${dateStr}</p>
+                  </div>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm mb-4 leading-relaxed whitespace-pre-wrap">${post.content}</p>
+              
+              <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-50">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-lg">
+                    <i class="fa-solid fa-location-dot"></i> ${post.placeName}
+                  </span>
+                </div>
+                <button onclick="toggleBookmark('${placeInfoJson}')" class="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-red-500 transition px-2 py-1">
+                  <i class="fa-heart text-lg ${heartIcon}"></i>
+                  <span>저장</span>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html;
+
+      } catch (err) {
+        console.error("게시글 로드 실패:", err);
+        listEl.innerHTML = `<div class="text-center py-20 text-red-400">게시글을 불러오는데 실패했습니다.</div>`;
+      }
+    }
+
+    // 모달 열기 & 지도 초기화
+    function openWriteModal() {
+      document.getElementById('write-modal').classList.remove('hidden');
+      document.getElementById('post-title').value = '';
+      document.getElementById('post-content').value = '';
+      document.getElementById('selected-place-info').classList.add('hidden');
+      selectedPlace = null;
+
+      // 모달이 display:block이 된 후 지도를 렌더링해야 크기가 정상적으로 잡힘
+      setTimeout(() => {
+        const container = document.getElementById('modal-map');
+        if (!modalMap) {
+          const options = { center: new kakao.maps.LatLng(37.5452, 126.9648), level: 3 };
+          modalMap = new kakao.maps.Map(container, options);
         }
+        modalMap.relayout();
+        modalMap.setCenter(new kakao.maps.LatLng(37.5452, 126.9648));
+        
+        renderModalMarkers();
+      }, 100);
+    }
+
+    function closeWriteModal() {
+      document.getElementById('write-modal').classList.add('hidden');
+    }
+
+    // 모달 지도에 마커 찍기
+    function renderModalMarkers() {
+      modalMarkers.forEach(m => m.setMap(null));
+      modalMarkers = [];
+
+      allPlaces.forEach(place => {
+        const position = new kakao.maps.LatLng(place.lat, place.lng);
+        const marker = new kakao.maps.Marker({ position: position });
+        marker.setMap(modalMap);
+        modalMarkers.push(marker);
+
+        // 마커 클릭 시 장소 선택
+        kakao.maps.event.addListener(marker, 'click', function() {
+          selectedPlace = place;
+          document.getElementById('selected-place-name').textContent = `선택된 장소: ${place.name} (${place.location})`;
+          document.getElementById('selected-place-info').classList.remove('hidden');
+          // 지도 중심 이동
+          modalMap.panTo(position);
+        });
       });
-    })();
+    }
+
+    // 게시글 업로드 (posts 컬렉션에 저장)
+    async function uploadPost() {
+      if (!selectedPlace) { alert("지도에서 공유할 장소를 클릭하여 선택해주세요!"); return; }
+      const title = document.getElementById('post-title').value.trim();
+      const content = document.getElementById('post-content').value.trim();
+      
+      if (!title || !content) { alert("제목과 내용을 모두 입력해주세요!"); return; }
+
+      try {
+        await db.collection('posts').add({
+          userId: currentUser.uid,
+          authorNickname: currentUserData.nickname || '익명',
+          placeId: selectedPlace.id,
+          placeName: selectedPlace.name,
+          placeLocation: selectedPlace.location || '',
+          lat: selectedPlace.lat,
+          lng: selectedPlace.lng,
+          title: title,
+          content: content,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        alert("성공적으로 공유되었습니다!");
+        closeWriteModal();
+        loadPosts(); // 피드 새로고침
+      } catch (err) {
+        console.error("업로드 실패:", err);
+        alert("업로드 중 오류가 발생했습니다.");
+      }
+    }
+
+    // 하트(북마크) 클릭 처리
+    async function toggleBookmark(placeInfoJsonStr) {
+      if (!currentUser) return;
+      const placeInfo = JSON.parse(placeInfoJsonStr);
+      
+      const userRef = db.collection('users').doc(currentUser.uid);
+      try {
+        // 최신 유저 데이터 가져오기
+        const doc = await userRef.get();
+        let bookmarks = doc.data().bookmarks || [];
+        const exists = bookmarks.some(b => b.id === placeInfo.id);
+
+        if (exists) {
+          // 이미 있으면 제거
+          bookmarks = bookmarks.filter(b => b.id !== placeInfo.id);
+        } else {
+          // 없으면 북마크 배열에 추가 (mypage, main과 동일한 포맷 유지)
+          bookmarks.push({
+            id: placeInfo.id,
+            title: placeInfo.name, // 커뮤니티 데이터의 이름
+            location: placeInfo.location,
+            lat: placeInfo.lat,
+            lng: placeInfo.lng
+          });
+        }
+        
+        // Firestore 업데이트
+        await userRef.update({ bookmarks });
+        // 로컬 데이터 동기화 및 렌더링
+        currentUserData.bookmarks = bookmarks;
+        loadPosts(); 
+
+      } catch (err) {
+        console.error("북마크 업데이트 실패:", err);
+      }
+    }
   </script>
 </body>
 </html>
